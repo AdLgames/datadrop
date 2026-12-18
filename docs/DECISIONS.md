@@ -82,4 +82,37 @@ when convenient.
 
 ### CI database image
 `postgis/postgis:17-3.5` (tag checked on Docker Hub). Keep its major version in
-step with the Neon project's Postgres version.
+step with the Neon project's Postgres version. (Superseded below, on the same day.)
+
+## 2026-12-18 — Neon setup
+
+### Project and versions
+Linked with `neon init` to project `odd-tree-09576278` ("Plundr pfas"), branch
+`production`, `aws-eu-west-2`, **Postgres 18**. Neon's extension table lists
+PostGIS 3.6.4 for PG18, so CI now uses `postgis/postgis:18-3.6` (tag checked) to
+match. `neon.ts` declares Postgres only (no Auth, Data API or Functions).
+
+### Driver and connection type
+Kept `psycopg` 3, as Neon's skill says to keep the existing driver. The agents are batch
+jobs on GitHub Actions with one connection per run, transactions over a page of
+work, and multi-statement migrations. That's the "direct" case in Neon's pooled-vs-direct
+table, so `connect()` prefers `DATABASE_URL_UNPOOLED` and warns on a `-pooler`
+host. `agents.migrate` refuses a `-pooler` URL. A 30 s `connect_timeout` covers
+a compute waking from scale-to-zero.
+
+### `.env.local` loading
+`neon deploy` / `neon env pull` write `.env.local`. A small loader in
+`_common.load_env_files()` reads `.env.local` then `.env` without overriding
+existing variables (no python-dotenv dependency), so Actions secrets always win.
+
+### Least-privilege role is created by SQL, not a migration
+`sql/roles/ingest_role.sql` is applied by hand per branch. It needs a password step
+through `neon roles reset-password`, and roles are per-branch on Neon, so it doesn't
+belong in the numbered migrations. It was rehearsed on local Postgres with a
+stand-in `neondb_owner`. `ingest` reads and writes rows, can't CREATE or TRUNCATE,
+and picks up later tables through default privileges.
+
+### npm scripts
+`package.json` exists because `neon.ts` needs `@neon/config`. Its scripts (`build`,
+`test`, `migrate`, `boundaries`, `selftest`) are thin wrappers over `uv`. The
+pipeline itself stays Python.

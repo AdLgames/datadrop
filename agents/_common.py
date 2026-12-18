@@ -168,11 +168,57 @@ def sha256_file(path: str | os.PathLike[str], chunk: int = 1 << 20) -> tuple[str
 # --------------------------------------------------------------------------- database
 
 
+ENV_FILES = (".env.local", ".env")
+
+
+def load_env_files(root: Path = ROOT, files: Sequence[str] = ENV_FILES) -> list[str]:
+    """Load KEY=value lines from .env.local then .env (as written by `neon deploy` /
+    `neon env pull`). Variables already in the environment are never overridden, so
+    GitHub Actions secrets always win. Returns the names that were set."""
+    loaded = []
+    for name in files:
+        path = root / name
+        if not path.is_file():
+            continue
+        for line in path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, _, value = line.removeprefix("export ").partition("=")
+            key, value = key.strip(), value.strip()
+            if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
+                value = value[1:-1]
+            if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key) and key not in os.environ:
+                os.environ[key] = value
+                loaded.append(key)
+    return loaded
+
+
+# Agents and migrations use a DIRECT (non -pooler) Neon connection: one long-lived
+# session per run, multi-statement migrations, transactions spanning a page of work.
+DATABASE_URL_VARS = ("DATABASE_URL_UNPOOLED", "DATABASE_URL")
+MIGRATE_URL_VARS = ("MIGRATE_DATABASE_URL", "DATABASE_URL_UNPOOLED", "DATABASE_URL")
+
+
+def database_url(names: Sequence[str] = DATABASE_URL_VARS) -> str:
+    for n in names:
+        if os.environ.get(n):
+            return os.environ[n]
+    raise RuntimeError(f"no database URL: set one of {', '.join(names)}")
+
+
+def _is_pooled(url: str) -> bool:
+    return "-pooler." in url
+
+
 def connect(url: str | None = None) -> psycopg.Connection:
-    url = url or os.environ.get("DATABASE_URL")
-    if not url:
-        raise RuntimeError("DATABASE_URL is not set")
-    return psycopg.connect(url, autocommit=True, application_name="uk-pfas-ingest")
+    url = url or database_url()
+    if _is_pooled(url):
+        log.warning("using a pooled (-pooler) Neon URL; agents should use the direct one")
+    kwargs: dict[str, Any] = {"autocommit": True, "application_name": "uk-pfas-ingest"}
+    if "connect_timeout" not in url:
+        kwargs["connect_timeout"] = 30  # covers a Neon compute waking from scale-to-zero
+    return psycopg.connect(url, **kwargs)
 
 
 def database_size(conn: psycopg.Connection) -> int:
@@ -1142,6 +1188,9 @@ def setup_logging() -> None:
 def entrypoint(main: Callable[[], int]) -> int:
     """Run an agent's main(); map uncaught exceptions to EXIT_ERROR."""
     setup_logging()
+    loaded = load_env_files()
+    if loaded:
+        log.info("loaded from env files: %s", ", ".join(sorted(loaded)))
     try:
         return int(main() or EXIT_OK)
     except Exception:

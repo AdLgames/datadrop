@@ -1,0 +1,16 @@
+{
+  "name": "uk-pfas-ingest",
+  "private": true,
+  "description": "Node is only used for the Neon CLI config (neon.ts). The pipeline is Python (uv).",
+  "scripts": {
+    "build": "uv sync --frozen && uv run ruff check . && uv run ruff format --check . && uv run python -m compileall -q agents scripts",
+    "test": "uv run pytest",
+    "migrate": "uv run python -m agents.migrate",
+    "boundaries": "uv run python -m agents.la_boundaries",
+    "selftest": "uv run python -m agents.selftest"
+  },
+  "dependencies": {
+    "@neon/config": "^1.18.0",
+    "@neon/env": "^2.1.29"
+  }
+}

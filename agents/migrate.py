@@ -1,17 +1,17 @@
 """Apply sql/NNN_*.sql in order, once each, recorded in schema_migrations.
 
-Run with an owner-level connection string (MIGRATE_DATABASE_URL, falling back to
-DATABASE_URL); the ingest role used by agents should not be able to create tables.
+Run with an owner-level, direct (non -pooler) connection string: MIGRATE_DATABASE_URL,
+else DATABASE_URL_UNPOOLED (from `neon deploy` / .env.local), else DATABASE_URL.
+The ingest role used by agents should not be able to create tables.
 """
 
 from __future__ import annotations
 
 import hashlib
 import logging
-import os
 import re
 
-from agents._common import EXIT_OK, ROOT, connect, entrypoint
+from agents._common import EXIT_OK, MIGRATE_URL_VARS, ROOT, connect, database_url, entrypoint
 
 log = logging.getLogger("agents.migrate")
 SQL_DIR = ROOT / "sql"
@@ -46,7 +46,9 @@ def migrate(conn) -> list[str]:
 
 
 def main() -> int:
-    url = os.environ.get("MIGRATE_DATABASE_URL") or os.environ.get("DATABASE_URL")
+    url = database_url(MIGRATE_URL_VARS)
+    if "-pooler." in url:
+        raise RuntimeError("run migrations over a direct Neon connection, not a -pooler one")
     with connect(url) as conn:
         applied = migrate(conn)
     log.info("%d migration(s) applied", len(applied))
