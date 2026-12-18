@@ -1,0 +1,49 @@
+# Used by agents._common.redact_operator / redact_personal (CLAUDE.md §7).
+# An operator name is kept only if it matches a corporate pattern or a known public
+# body AND does not match a personal pattern. Everything else becomes NULL.
+
+corporate_patterns:
+  - '\b(ltd|limited|plc|llp|lp|cic|council|authority|agency|trust|nhs|university|college)\b\.?'
+  - '\bplc\.?'
+
+personal_patterns:            # override: any match => NULL even if corporate
+  - '\bt/a\b'
+  - '\btrading\s+as\b'
+  - '\b(mr|mrs|ms|miss|dr)\.?\s'
+  - '\bexecutors?\s+of\b'
+  - '\b(the\s+)?(late|estate\s+of)\b'
+
+public_bodies:                # exact names (case-insensitive) kept as-is
+  - Environment Agency
+  - Natural England
+  - Ministry of Defence
+  - Defence Infrastructure Organisation
+  - Network Rail Infrastructure
+  - Highways England
+  - National Highways
+  - Canal & River Trust
+  - Forestry England
+  - The Coal Authority
+
+signature_openers:            # redact_personal drops these lines and the block after them
+  - kind regards
+  - best regards
+  - warm regards
+  - regards
+  - yours sincerely
+  - yours faithfully
+  - many thanks
+  - best wishes
+  - thanks and regards
+
+contact_line_prefixes:        # lines starting with these are dropped
+  - tel
+  - telephone
+  - mobile
+  - mob
+  - direct line
+  - direct dial
+  - phone
+  - fax
+  - email
+  - e-mail

@@ -1,0 +1,41 @@
+# Tier 0 acceptance checks against the real Neon/R2 setup (CLAUDE.md §10):
+#   resume : run 1 stops at its 1-minute deadline part-way, run 2 resumes and finishes
+#   fail   : deliberate error -> exit 1 -> failure issue is opened (or commented on)
+#   drift  : deliberate drift -> exit 2 -> drift issue is opened (or commented on)
+name: 00 self-test
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [resume, fail, drift]
+        default: resume
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  first:
+    uses: ./.github/workflows/_run_agent.yml
+    with:
+      agent: selftest
+      deadline_min: 1
+      timeout_min: 9
+      args: >-
+        ${{ inputs.mode == 'fail' && '--reset --fail'
+        || inputs.mode == 'drift' && '--reset --drift'
+        || '--reset --pages 6 --page-seconds 20' }}
+    secrets: inherit
+
+  resume:
+    if: inputs.mode == 'resume'
+    needs: first
+    uses: ./.github/workflows/_run_agent.yml
+    with:
+      agent: selftest
+      deadline_min: 3
+      timeout_min: 11
+      args: --pages 6 --page-seconds 20
+    secrets: inherit

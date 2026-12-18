@@ -1,0 +1,85 @@
+# Decisions log
+
+Non-obvious choices, with date and reason (CLAUDE.md §2.7). Newest last.
+
+## 2026-12-18 — Tier 0
+
+### Pilot LAD codes (verified live)
+Verified against ONS *Local Authority Districts (May 2026) Boundaries UK BGC*
+(ArcGIS FeatureServer, `LAD26CD`). All 27 codes exist. Two differ from older
+lists: **Barnsley is E08000038** and **Sheffield is E08000039** (recoded after the
+2019 boundary change; E08000016/E08000019 are retired). North Yorkshire is the
+single unitary E06000065 (since April 2023).
+
+"North Yorkshire" means the unitary council plus York. Middlesbrough
+(E06000002) and Redcar and Cleveland (E06000003) are in ceremonial North Yorkshire
+but are **not** in the pilot. North Lincolnshire and North East Lincolnshire
+(in the Yorkshire and the Humber region) are also excluded. To add any of them,
+add the code to `config/scope.yaml` and re-run `00 setup`.
+
+### Boundary product: BGC (generalised, 20 m)
+The scope polygons are buffered by 5 km before clipping, so full-resolution
+(BFC) boundaries add storage without changing which features are kept. The 27
+pilot LADs take about 23k vertices. The URL and vintage live in
+`config/scope.yaml`. A newer vintage means a config change only.
+
+### Boundaries requested in EPSG:4326, transformed by PostGIS
+The ArcGIS layer is natively EPSG:27700, but its GeoJSON output is requested as
+4326 (GeoJSON's CRS), and `geom_27700` is computed with `ST_Transform`. Without the
+OSTN15 grid the transform is accurate to a few metres. That doesn't matter at a 5 km buffer. Agents
+that need survey-grade 27700 should read the source's native 27700.
+
+### Added tables: `admin_areas`, `scope_areas`
+§4.6 needs LA polygons and a buffered clip area, but §8 has no table for them.
+`admin_areas` holds one row per LAD. `scope_areas` holds one buffered union
+polygon and bbox per scope (`pilot`, `national`). The bbox feeds pyogrio's coarse
+read and the polygon feeds the exact clip (`Scope.bbox_27700()`,
+`Scope.clip_gdf()`). Both are rebuilt by `agents.la_boundaries`.
+
+### Run status for a deadline stop: `partial`
+A run that stops at its own deadline is recorded as `status='partial'`,
+`detail.reason='deadline'`, and **exits 0**: stopping on time is normal, and the
+next run resumes. Drift is only evaluated for complete runs (`run.complete()`),
+and snapshot history uses only `status='ok'` runs. The storage guard's 800 MB
+warning also uses `partial` (`detail.storage='warn'`).
+
+### Drift: minimum history
+Snapshot drift needs at least 3 earlier successful runs before it can warn.
+Otherwise the first few runs of a new job would compare against nothing.
+
+### R2 lifecycle: no Infrequent Access transition
+Cloudflare's R2 pricing page (checked 2026-12-18) says "the free tier only
+applies to Standard storage, and does not apply to Infrequent Access storage".
+IA also has a 30-day minimum storage charge and retrieval fees. So only the
+`tmp/` 7-day expiry, plus aborting stale multipart uploads, is applied
+(`scripts/r2_lifecycle.py`).
+
+### Migrations use a separate owner connection
+`python -m agents.migrate` reads `MIGRATE_DATABASE_URL` (the owner role) so that
+the `DATABASE_URL` used by agents can stay least-privilege (§9). Migrations
+are recorded in `schema_migrations` with their sha256. A migration edited after
+it was applied logs a warning instead of being re-run.
+
+### Failure issues and heartbeats
+The failure step opens one issue per agent (label `ingest-failure`) and
+comments on it for repeat failures. Exit code 2 gets a "drift warning" title.
+Heartbeats use healthchecks.io slug pings (`$HEARTBEAT_URL/<agent>?create=1`,
+`/fail` on failure). This is one check per agent, which is finer than one per
+workflow, so a chained job that never starts also goes quiet and alerts.
+
+### `timeout_min` input
+GitHub expressions can't do arithmetic, so `_run_agent.yml` takes `timeout_min`
+as well as `deadline_min` and fails fast unless `timeout_min >= deadline_min + 8`.
+
+### User-Agent contact
+The contact address comes from the repository variable `BOT_CONTACT` (not a
+secret, not hard-coded). If it isn't set, the UA is `UK-PFAS-Research-Bot/1.0`.
+
+### Action versions
+`actions/checkout@v4` and `astral-sh/setup-uv@v5` as in the spec. They weren't
+re-checked against the latest releases from the build environment. Bump them
+when convenient.
+
+### CI database image
+`postgis/postgis:17-3.5` (tag checked on Docker Hub). Keep its major version in
+step with the Neon project's Postgres version.

@@ -1,0 +1,26 @@
+# Every source_id used anywhere must be listed here. AgentRun syncs this file into
+# the `sources` table at the start of every run.
+#
+#   polite_delay_s : minimum seconds between requests to this source
+#   review_by      : date the licence/terms must be re-checked; an issue is opened
+#                    30 days before (agents._common.due_source_reviews)
+
+sources:
+  ons_lad_2026:
+    name: ONS Local Authority Districts (May 2026) Boundaries UK BGC
+    url: https://geoportal.statistics.gov.uk/
+    licence: Open Government Licence v3.0
+    attribution: >-
+      Source: Office for National Statistics licensed under the Open Government
+      Licence v.3.0. Contains OS data © Crown copyright and database right 2026
+    review_by: 2027-06-30
+    polite_delay_s: 0.5
+    notes: Licence per https://www.ons.gov.uk/methodology/geography/licences (checked 2026-12-18)
+
+  selftest:
+    name: Pipeline self-test (synthetic data, no external calls)
+    url: null
+    licence: n/a (synthetic)
+    attribution: null
+    review_by: null
+    polite_delay_s: 0

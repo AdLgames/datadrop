@@ -1,0 +1,122 @@
+# Reusable workflow: run one agent (CLAUDE.md §5.1).
+# Callers must pass `secrets: inherit`. timeout_min must be >= deadline_min + 8:
+# the agent stops itself at its deadline; GitHub's timeout is only a backstop.
+name: run-agent
+
+on:
+  workflow_call:
+    inputs:
+      agent:
+        required: true
+        type: string
+      deadline_min:
+        required: false
+        type: number
+        default: 20
+      timeout_min:
+        required: false
+        type: number
+        default: 28
+      args:
+        description: Extra CLI arguments for the agent (split on spaces)
+        required: false
+        type: string
+        default: ""
+      run_scope:
+        required: false
+        type: string
+        default: pilot
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout_min }}
+    concurrency:
+      group: agent-${{ inputs.agent }}
+      cancel-in-progress: false
+    env:
+      AGENT: ${{ inputs.agent }}
+    steps:
+      - name: Check inputs
+        env:
+          DEADLINE: ${{ inputs.deadline_min }}
+          TIMEOUT: ${{ inputs.timeout_min }}
+        run: |
+          [[ "$AGENT" =~ ^[a-z][a-z0-9_]*$ ]] || { echo "::error::bad agent name"; exit 1; }
+          python3 -c 'import os,sys; d=float(os.environ["DEADLINE"]); t=float(os.environ["TIMEOUT"]); sys.exit(0 if t >= d + 8 else "timeout_min must be >= deadline_min + 8")'
+
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - run: uv sync --frozen --no-dev
+
+      - name: Run agent
+        id: agent
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          CH_API_KEY: ${{ secrets.CH_API_KEY }}
+          BOT_CONTACT: ${{ vars.BOT_CONTACT }}
+          DEADLINE_MIN: ${{ inputs.deadline_min }}
+          RUN_SCOPE: ${{ inputs.run_scope }}
+          AGENT_ARGS: ${{ inputs.args }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          # shellcheck disable=SC2086  # AGENT_ARGS is split on purpose
+          uv run --no-dev python -m "agents.${AGENT}" $AGENT_ARGS
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          exit $code
+
+      - name: Heartbeat
+        if: success()
+        env:
+          HEARTBEAT_URL: ${{ secrets.HEARTBEAT_URL }}
+        run: |
+          [ -z "$HEARTBEAT_URL" ] || curl -fsS -m 10 --retry 3 "${HEARTBEAT_URL}/${AGENT}?create=1" || true
+
+      - name: Heartbeat (fail signal)
+        if: failure()
+        env:
+          HEARTBEAT_URL: ${{ secrets.HEARTBEAT_URL }}
+        run: |
+          [ -z "$HEARTBEAT_URL" ] || curl -fsS -m 10 --retry 3 "${HEARTBEAT_URL}/${AGENT}/fail?create=1" || true
+
+      - name: Open or update failure issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CODE: ${{ steps.agent.outputs.code }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$CODE" = "2" ]; then
+            title="⚠️ ${AGENT} drift warning ($(date -u +%F))"
+            what="Drift warning (exit 2): the source looks different from recent runs. See ingestion_runs.detail."
+          else
+            title="❌ ${AGENT} failed ($(date -u +%F))"
+            what="Failure (exit ${CODE:-none}). If the exit code is empty, the job failed before the agent ran or hit the GitHub timeout."
+          fi
+          body="${what}"$'\n\n'"Run: ${RUN_URL}"
+          gh label create ingest-failure --color B60205 \
+            --description "Scheduled ingestion failed" 2>/dev/null || true
+          # One open issue per agent: comment on it instead of opening another.
+          existing=$(gh issue list --state open --label ingest-failure --limit 100 \
+              --json number,title \
+            | jq -r --arg a " ${AGENT} " 'map(select(.title | contains($a))) | .[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "${title}"$'\n\n'"${body}"
+          else
+            gh issue create --title "$title" --body "$body" --label ingest-failure
+          fi
