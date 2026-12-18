@@ -1,0 +1,86 @@
+# A2 ea_landfills (CLAUDE.md §6). Download URLs are discovered at runtime from the
+# data.gov.uk CKAN record (package_show), never hard-coded. Checked 2026-12-18:
+# both layers are GeoPackages in EPSG:27700 inside a ZIP (one .gpkg each).
+#
+# Field names below are the GeoPackage column names (checked 2026-12-18).
+#   operator_fields   : tried in order; each passes through redact_operator()
+#   redacted_attrs    : attrs that hold names; also pass through redact_operator()
+#   attrs             : copied as-is (dates -> ISO, whole floats -> int, nulls dropped)
+#   flag_lists        : attrs built from Yes/No columns (list of labels that are "Yes")
+#   status / status_field + status_map : pfas_features.status (historic|active|closed)
+#   confidence        : placeholder weight for the analysis layer; evidence_type is
+#                       always 'co_location'
+#   Address columns are never read (see docs/DECISIONS.md).
+
+ckan_api: https://ckan.publishing.service.gov.uk/api/action/package_show
+batch_size: 500
+
+layers:
+  historic:
+    source_id: ea_historic_landfill
+    ckan_package: historic-landfill-sites1
+    resource_suffix: .gpkg.zip
+    subcategory: historic_landfill
+    id_field: hld_ref
+    name_field: site_name
+    operator_fields: [siteopname, lic_hold]
+    status: historic
+    confidence: 0.4
+    redacted_attrs:
+      licence_holder: lic_hold
+      site_operator: siteopname
+    attrs:
+      first_input: firstinput
+      last_input: lastinput
+      licence_issued: lic_issue
+      licence_surrendered: lic_surren
+      gas_control: gascontrol
+      leachate_control: leachatcnt
+      exempt: exempt
+      licensed: licenced
+      no_licence_required: nolicreq
+      point_buffer: buff_point
+      ea_area: ea_area
+      wrc_ref: wrc_ref
+      bgs_num: bgs_num
+    flag_lists:
+      waste_types:
+        inert: inert
+        industrial: industrial
+        commercial: commercial
+        household: household
+        special: special
+        liquid_sludge: liqsludge
+        unknown: wasteunk
+
+  permitted:
+    source_id: ea_authorised_landfill
+    ckan_package: permitted-waste-sites-authorised-landfill-site-boundaries1
+    resource_suffix: .gpkg.zip
+    subcategory: authorised_landfill
+    # lic_epr is the EPR permit reference. 2 of 1,652 rows repeat it (split
+    # boundaries); they are dissolved into one MultiPolygon per permit.
+    id_field: lic_epr
+    name_field: lic_site
+    operator_fields: [lic_name]
+    status_field: status
+    status_map:
+      Issued: active
+      Effective: active
+      Part Suspended: active
+      Partially Suspended: active
+      Consolidated: active
+      Closure: closed
+      Expired: closed
+      Expired (Inactive): closed
+      Superceded: closed
+    confidence: 0.5
+    redacted_attrs:
+      permit_holder: lic_name
+    attrs:
+      permit_status: status
+      permit_type: type_desc
+      licence_type: lic_ltype
+      date_issued: date_issue
+      waste_licence_no: lic_wml
+      ea_area: area

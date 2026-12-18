@@ -189,3 +189,69 @@ watches are saved.
 ### No R2 archive for the watcher
 The responses change every day (search scores and so on) and the fingerprint is
 the useful product, so nothing is archived. Deadline 5 min, timeout 13 min.
+
+## A2 ea_landfills (2026-12-18)
+
+### Sources and formats (checked live 2026-12-18)
+- CKAN records `historic-landfill-sites1` and
+  `permitted-waste-sites-authorised-landfill-site-boundaries1` (Environment
+  Agency). Each record lists GDB, GeoJSON, GeoPackage and Shapefile ZIPs on
+  `environment.data.gov.uk/api/file/download?...`. The agent picks the resource
+  whose name ends `.gpkg.zip` (from config) at runtime through `package_show`.
+- GeoPackage because it is one file, typed (real dates) and EPSG:27700. pyogrio reads
+  it in place from the ZIP (`/vsizip/`): nothing is extracted. Sizes are 14 MB
+  (historic, 19,853 features) and 1.3 MB (authorised, 1,652 features). This is far
+  under the 100 MB streaming limit, but the download is still streamed to disk.
+- WFS and OGC API endpoints exist too. They were not used: the spec asks for the bulk
+  file, and a file gives one sha256 to archive and resume against.
+
+### Licence: EA Conditional Licence, not OGL
+Both records carry the Environment Agency Conditional Licence plus special
+conditions: (1) the licence lasts one year from supply, and (2) the data contains
+personal data (sites run by individuals or partnerships), and the licensee is
+responsible for compliance with data protection law. The licence page allows
+copying, adaptation and commercial use, with the attribution "Contains Environment
+Agency information © Environment Agency and/or database right". `review_by`
+(2027-12-01) is the yearly re-check of these conditions. The monthly download
+restarts the one-year term.
+
+### Personal data handling
+- Address columns (`site_add`, `licholdadd`, `siteopadd`, `site_*`, `site_pcode`) are
+  never read into rows. The polygon locates the site.
+- Operator and licence-holder names pass through `redact_operator()`. In the pilot
+  run every kept name was a company or public body.
+- **If any named operator/holder of a site was redacted, the site name is dropped
+  as well.** Pre-licensing site names are often a farm or owner's name ("X's Farm"),
+  and where a person ran the site their name is likely to be in it. Sites with no
+  named holder keep their name (mostly place names). Pilot result: 1,332 of 4,258
+  sites have no name.
+- The committed fixtures are a small real subset around York and Hull. Every non-corporate
+  holder is replaced with "J Smith t/a Smith Skips", the matching site names with
+  "Synthetic Farm Tip", and every address with "REDACTED".
+
+### Keys, geometry, status
+- Historic: `hld_ref` (unique). Authorised: `lic_epr` (EPR permit reference).
+  2 of 1,652 permits have two polygons. They are dissolved into one MultiPolygon, so
+  the key stays the permit.
+- `make_valid()` (shapely), then keep only polygon parts. Everything is stored as
+  MultiPolygon in `geom_27700`, with `geom` produced by PostGIS `ST_Transform` to 4326.
+  The hash includes the sha256 of the geometry WKB, so a redrawn boundary counts as a
+  change.
+- Scope clip keeps whole polygons that intersect the buffered scope. They are not cut.
+- `status`: historic layer → `historic`. Authorised `status` is mapped in config:
+  Issued/Effective/(Part) Suspended/Consolidated → `active`; Closure/Expired/
+  Superceded → `closed`. The raw value stays in `attrs.permit_status`. An unmapped
+  value is stored as NULL with a warning.
+- `confidence` 0.4 (historic) and 0.5 (authorised) are placeholders until the analysis
+  layer defines a scoring. `location_confidence='exact'` (1:10k boundaries).
+- Features that vanish from a later snapshot are kept, with their old `last_seen_at`.
+  Views should filter on the latest run when "current" matters.
+
+### Resume and drift
+One AgentRun per layer (`ea_landfills:historic`, `ea_landfills:permitted`), sharing
+one process deadline. Batches of 500 in id order. Each batch commits with
+`cursor_val = last id` and `extra.sha256`. A rerun on the same file continues after
+the cursor. A new file starts again. The resumed run carries forward `rows_seen` from
+the checkpoint, so the snapshot drift check compares whole snapshots, not the tail
+end. Pilot: 3,922 historic + 336 authorised features. `pfas_features` is 17 MB
+including indexes. Both runs take about 12 s in total, most of it the download.

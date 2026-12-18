@@ -56,3 +56,32 @@ sources:
       Watcher only: one GET a day, keeps a fingerprint of the main-content text blocks
       and links (personal data redacted). No robots.txt (404 on 2026-12-18). Nothing
       from this page is republished.
+
+  ea_historic_landfill:
+    name: Environment Agency - Historic Landfill Sites
+    url: https://www.data.gov.uk/dataset/17edf94f-6de3-4034-b66b-004ebd0dd010/historic-landfill-sites1
+    licence: >-
+      Environment Agency Conditional Licence, with special conditions: limited to one
+      year from supply; contains personal data (individuals / partnerships operating
+      sites) for which the licensee is responsible under data protection law
+    attribution: Contains Environment Agency information © Environment Agency and/or database right
+    review_by: 2027-12-01
+    polite_delay_s: 1.0
+    notes: >-
+      Licence text: gov.uk/government/publications/environment-agency-conditional-licence
+      (checked 2026-12-18). The one-year term restarts with each monthly download; the
+      review date is the yearly re-check of the CKAN licence conditions. Operator and
+      licence-holder names pass through redact_operator(); address columns are not read.
+
+  ea_authorised_landfill:
+    name: Environment Agency - Permitted Waste Sites - Authorised Landfill Site Boundaries
+    url: https://www.data.gov.uk/dataset/ad695596-d71d-4cbb-8e32-99108371c0ee/permitted-waste-sites-authorised-landfill-site-boundaries1
+    licence: >-
+      Environment Agency Conditional Licence, with special conditions: limited to one
+      year from supply; contains personal data (individuals / partnerships operating
+      sites) for which the licensee is responsible under data protection law
+    attribution: Contains Environment Agency information © Environment Agency and/or database right
+    review_by: 2027-12-01
+    polite_delay_s: 1.0
+    notes: >-
+      Same licence and handling as ea_historic_landfill (checked 2026-12-18).
