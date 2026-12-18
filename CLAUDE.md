@@ -81,13 +81,12 @@ uk-pfas-ingest/
 
 ```python
 with AgentRun(job_key="ea_registers:installations", deadline_min=20) as run:
-    cursor = run.checkpoint.get()  # from sync_state
+    cursor = run.checkpoint.get()          # from sync_state
     for page in fetch_pages(cursor):
-        if run.out_of_time():
-            break  # stops on its own deadline, NOT GitHub's timeout
+        if run.out_of_time(): break        # stops on its own deadline, NOT GitHub's timeout
         rows = transform(page)
-        with run.tx() as cur:  # one transaction:
-            upsert(cur, rows)  #   data
+        with run.tx() as cur:              # one transaction:
+            upsert(cur, rows)              #   data
             run.checkpoint.set(cur, next)  #   + checkpoint
         run.seen(len(rows))
 ```
