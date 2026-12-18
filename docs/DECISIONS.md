@@ -142,3 +142,50 @@ The first Actions run warned that Node 20 actions are deprecated. Checked each
 Neon project in `aws-eu-west-2`. Default jurisdiction, not `eu`: the UK isn't in the
 EU jurisdiction, and `eu` changes the S3 endpoint. Lifecycle rules were set with
 `cf r2 buckets lifecycle replace`, keeping Cloudflare's default multipart-abort rule.
+
+## A1 ea_daily_watcher (2026-12-18)
+
+### Endpoints (checked live 2026-12-18)
+- **CKAN:** `data.gov.uk/api/action/package_search` now redirects to
+  `ckan.publishing.service.gov.uk/api/action/package_search`. The config uses the
+  target host directly. `q=PFAS` returned 7 datasets. Paging is by `start`/`rows`.
+- **GOV.UK search:** `/api/search.json?q=PFAS&order=-public_timestamp` returned
+  `total: 210` with 10 results by default. `count` goes up to 1500 (1501 gives 422),
+  so one `count=1000` request covers the whole result set. `fields=` cuts the
+  response to what's stored. Fetching everything, rather than the newest N, means
+  results dropping out of a window can't later reappear as "new".
+- **EA engagement page:** the spec doesn't give the URL. It is
+  `engageenvironmentagency.uk.engagementhq.com/ea-role-with-pfas` (EngagementHQ).
+  It answered 200 to the bot user agent. There is no robots.txt (404). The page
+  holds the text twice: `.truncated-description` and `.full-description`. Only
+  `.full-description` (from config) is fingerprinted.
+- Fixtures: `tests/fixtures/ckan_package_search_pfas.json` (organisation contact
+  emails replaced with `redacted@example.invalid`), `govuk_search_pfas.json` and
+  `ea_engagement_pfas.html`.
+
+### Fingerprints keep their items
+`sync_state.last_hash` holds the fingerprint hash and `extra.items` holds the items
+behind it, so the issue can list what was added (new key) or updated (same key, new
+`metadata_modified` / `public_timestamp`). Titles don't affect the hash. HTML items
+are the main content's text blocks and links. Dates, times and whitespace are
+removed. Outlook "safelinks" wrappers are unwrapped so the real URL is compared.
+mailto/tel links are dropped and `redact_personal()` runs over the text. Removed
+items are logged but never alerted.
+
+### Alert first, then commit
+A changed watch's new state is committed only after the issue was opened. If GitHub
+refuses, the run fails and the next run reports the same diff again. Without a
+GitHub token (local runs) changed state isn't committed, so a developer's run can't
+swallow the scheduled run's alert. The first run per watch records a baseline and
+alerts nothing. The issue title carries the date: a same-day rerun comments on that
+day's issue, and a new day opens a fresh one, so news isn't buried in an old thread.
+
+### Blocked page
+401/403/429 from the HTML page (`block_ok` in config) is recorded as
+`extra.status='blocked'` with the last good items kept, and the run still succeeds.
+Other errors (including CKAN/GOV.UK failures) fail the run (exit 1) after the other
+watches are saved.
+
+### No R2 archive for the watcher
+The responses change every day (search scores and so on) and the fingerprint is
+the useful product, so nothing is archived. Deadline 5 min, timeout 13 min.

@@ -24,3 +24,35 @@ sources:
     attribution: null
     review_by: null
     polite_delay_s: 0
+
+  data_gov_uk:
+    name: data.gov.uk dataset catalogue (CKAN API)
+    url: https://ckan.publishing.service.gov.uk/api/action/package_search
+    licence: Open Government Licence v3.0 (catalogue metadata)
+    attribution: Contains public sector information licensed under the Open Government Licence v3.0
+    review_by: 2027-12-01
+    polite_delay_s: 1.0
+    notes: >-
+      Watcher only: stores dataset id, name, title and metadata_modified as a fingerprint.
+      data.gov.uk/api redirects to this host (checked 2026-12-18).
+
+  govuk_search:
+    name: GOV.UK Search API
+    url: https://www.gov.uk/api/search.json
+    licence: Open Government Licence v3.0
+    attribution: Contains public sector information licensed under the Open Government Licence v3.0
+    review_by: 2027-12-01
+    polite_delay_s: 1.0
+    notes: Watcher only; stores link, title, format and public_timestamp.
+
+  ea_engagement:
+    name: Environment Agency engagement page - The EA's role with PFAS
+    url: https://engageenvironmentagency.uk.engagementhq.com/ea-role-with-pfas
+    licence: Crown copyright (Environment Agency content on a Granicus EngagementHQ site)
+    attribution: © Environment Agency
+    review_by: 2027-06-30
+    polite_delay_s: 2.0
+    notes: >-
+      Watcher only: one GET a day, keeps a fingerprint of the main-content text blocks
+      and links (personal data redacted). No robots.txt (404 on 2026-12-18). Nothing
+      from this page is republished.

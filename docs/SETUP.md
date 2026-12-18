@@ -96,6 +96,9 @@ create issues (the workflows ask for `issues: write`).
    deadline after about 3 pages, and the second resumes and finishes.
 3. Same workflow, mode `fail`, then mode `drift`. Each should open (or comment on)
    an `ingest-failure` issue.
+4. **Actions → 01 daily watcher → Run workflow**: the first run records a baseline
+   for each watch and opens no issue. After that it runs daily at 06:11 UTC and
+   opens "🚨 New UK PFAS data detected (date)" when something new appears.
 
 ## Local development
 

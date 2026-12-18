@@ -7,7 +7,8 @@
     "test": "uv run pytest",
     "migrate": "uv run python -m agents.migrate",
     "boundaries": "uv run python -m agents.la_boundaries",
-    "selftest": "uv run python -m agents.selftest"
+    "selftest": "uv run python -m agents.selftest",
+    "watcher": "uv run python -m agents.ea_daily_watcher"
   },
   "dependencies": {
     "@neon/config": "^1.18.0",

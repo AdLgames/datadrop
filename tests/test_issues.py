@@ -68,5 +68,7 @@ def test_api_failure_never_raises(monkeypatch):
 def test_due_source_reviews():
     import datetime as dt
 
-    assert due_source_reviews(dt.date(2027, 6, 1)) == [("ons_lad_2026", dt.date(2027, 6, 30))]
+    due = due_source_reviews(dt.date(2027, 6, 1))
+    assert ("ons_lad_2026", dt.date(2027, 6, 30)) in due
+    assert all(d <= dt.date(2027, 7, 1) for _, d in due)
     assert due_source_reviews(dt.date(2027, 1, 1)) == []
