@@ -11,6 +11,9 @@ __pycache__/
 *.zip
 *.gpkg
 *.parquet
+# small, scrubbed test fixtures are the exception
+!tests/fixtures/*.zip
+!tests/fixtures/*.gpkg
 *.part
 .local_r2/
 .neon

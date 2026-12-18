@@ -1,0 +1,430 @@
+{
+ "help": "https://ckan.publishing.service.gov.uk/api/3/action/help_show?name=package_show",
+ "success": true,
+ "result": {
+  "contact-email": "redacted@example.invalid",
+  "creator_user_id": "60e687bf-a6d8-43e2-a50e-efab84b27952",
+  "id": "ad695596-d71d-4cbb-8e32-99108371c0ee",
+  "isopen": false,
+  "license_id": null,
+  "license_title": null,
+  "metadata_created": "2015-09-30T10:35:08.277775",
+  "metadata_modified": "2026-10-07T08:13:55.308463",
+  "name": "permitted-waste-sites-authorised-landfill-site-boundaries1",
+  "notes": "The Permitted Waste Sites - Authorised Landfill Site Boundaries is a polygon dataset that contains the boundaries of landfill sites that are currently authorised by the Environment Agency under Environmental Permitting Regulations.\nLandfill permits are authorised by a Waste Management Licence, a PPC Permit or an EPR Permit, and are recorded within the Regulatory Information System (Regis). The system is currently being updated to be replaced with the Integrated Regulation (IR) system which will replace both Regis and PAS (Permit Administration System). The current system allows the Environment Agency to extract data on landfill sites. These can be filtered on the following descriptor codes:\nA1: Co-Disposal Landfill Site;\nA2: Other Landfill Site taking Special Waste;\nA4: Household, Commercial & Industrial Waste Landfill;\nA5: Landfill taking Non-Biodegradable Wastes;\nA6: Landfill taking other wastes; \nA7: Industrial Waste Landfill (Factory cartilage); \n5.2 A(1) a): Waste Landfilling; >10T/D with capacity>25,000T excluding inert waste;\n5.2 A(1) b): Waste Landfilling; Any other Landfill to which the 2002 regulations apply;\nL04: Non Hazardous Landfill; and\nL05: Inert Landfill.\nIt is important to note that because a site is authorised it does not necessarily mean it is accepting waste. Landfill sites are only removed from the dataset on a quarterly basis and added to the Historic Landfill site dataset when the waste licence status changes to either:\nLicence Expired – Some licences issued under the Control of Pollution Act 1974 were time limited and expired on the date specified in the licence; or\nLicence Revoked – Licence has been entirely revoked and is no longer in force; or\nLicence Surrendered – Operator has successfully surrendered the licence which is no longer in force.\nPlease note that details of authorisations are retained on the Public Register for a period of twelve months. Therefore there are some records in the Historic Landfill dataset that are Public Register for a short period of time. Attribution statement: © Environment Agency copyright and/or database right 2015. All rights reserved.",
+  "num_resources": 10,
+  "num_tags": 6,
+  "organization": {
+   "id": "11c51f05-a8bf-4f58-9b95-7ab55f9546d7",
+   "name": "environment-agency",
+   "title": "Environment Agency",
+   "type": "organization",
+   "description": "The Environment Agency (EA) protects and improves the environment and promotes sustainable development. It plays a central role in implementing the government's environmental strategy in England. The Environment Agency plays a lead role in managing flood risk and works to minimise the impact of flooding.\r\n\r\nEA is an executive non-departmental public body of the Department for Environment, Food & Rural Affairs\r\n\r\nhttps://www.gov.uk/government/organisations/environment-agency\r\n",
+   "image_url": "",
+   "created": "2012-06-27T14:51:35.391725",
+   "is_organization": true,
+   "approval_status": "pending",
+   "state": "active"
+  },
+  "owner_org": "11c51f05-a8bf-4f58-9b95-7ab55f9546d7",
+  "private": false,
+  "state": "active",
+  "temporal_coverage-from": [
+   "1974-01-01"
+  ],
+  "temporal_coverage-to": [
+   "2099-12-31"
+  ],
+  "title": "Permitted Waste Sites - Authorised Landfill Site Boundaries",
+  "type": "dataset",
+  "url": null,
+  "version": null,
+  "extras": [
+   {
+    "key": "UKLP",
+    "value": "True"
+   },
+   {
+    "key": "access_constraints",
+    "value": "[\"1. Notwithstanding the fact that the standard wording of the Environment Agency Conditional Licence indicates that it is perpetual, this Licence has a limited duration of one year at the end of which it will terminate automatically without notice.\\n2.1.  The Information contains some data that we believe is within the definition of \\u201cpersonal data\\u201d under the Data Protection Act 1998 but we consider that we will not be in breach of the Act if we disclose it to you with conditions set out in this condition and the condition above.  This personal data comprises information relating to individuals, or to sites operated by an individual or partnership of individuals.\\n2.2 Under the Act a person who holds and uses or passes to others personal data is responsible for any compliance with the Act and so we have no option but to warn you that this means you have responsibility to check that you are compliant with the Act in respect of this personal data.\", \"1. Notwithstanding the fact that the standard wording of the Environment Agency Conditional Licence indicates that it is perpetual, this Licence has a limited duration of one year at the end of which it will terminate automatically without notice.\\n2.1.  The Information contains some data that we believe is within the definition of \\u201cpersonal data\\u201d under the Data Protection Act 1998 but we consider that we will not be in breach of the Act if we disclose it to you with conditions set out in this condition and the condition above.  This personal data comprises information relating to individuals, or to sites operated by an individual or partnership of individuals.\\n2.2 Under the Act a person who holds and uses or passes to others personal data is responsible for any compliance with the Act and so we have no option but to warn you that this means you have responsibility to check that you are compliant with the Act in respect of this personal data.\"]"
+   },
+   {
+    "key": "bbox-east-long",
+    "value": "2.072"
+   },
+   {
+    "key": "bbox-north-lat",
+    "value": "55.816"
+   },
+   {
+    "key": "bbox-south-lat",
+    "value": "49.943"
+   },
+   {
+    "key": "bbox-west-long",
+    "value": "-6.236"
+   },
+   {
+    "key": "coupled-resource",
+    "value": "[]"
+   },
+   {
+    "key": "dataset-reference-date",
+    "value": "[{\"type\": \"creation\", \"value\": \"1961-01-01\"}, {\"type\": \"revision\", \"value\": \"2026-09-09\"}]"
+   },
+   {
+    "key": "frequency-of-update",
+    "value": "daily"
+   },
+   {
+    "key": "guid",
+    "value": "692eaecf-d465-11e4-ac2e-f0def148f590"
+   },
+   {
+    "key": "harvest_object_id",
+    "value": "85ae48e3-3fac-4fc3-a81d-219eb1113a67"
+   },
+   {
+    "key": "licence",
+    "value": "[\"Environment Agency Conditional Licence (https://www.gov.uk/government/publications/environment-agency-conditional-licence/environment-agency-conditional-licence)\", \"1. Notwithstanding the fact that the standard wording of the Environment Agency Conditional Licence indicates that it is perpetual, this Licence has a limited duration of one year at the end of which it will terminate automatically without notice.\\n2.1.  The Information contains some data that we believe is within the definition of \\u201cpersonal data\\u201d under the Data Protection Act 1998 but we consider that we will not be in breach of the Act if we disclose it to you with conditions set out in this condition and the condition above.  This personal data comprises information relating to individuals, or to sites operated by an individual or partnership of individuals.\\n2.2 Under the Act a person who holds and uses or passes to others personal data is responsible for any compliance with the Act and so we have no option but to warn you that this means you have responsibility to check that you are compliant with the Act in respect of this personal data.\"]"
+   },
+   {
+    "key": "metadata-date",
+    "value": "2026-10-02"
+   },
+   {
+    "key": "metadata-language",
+    "value": "eng"
+   },
+   {
+    "key": "progress",
+    "value": ""
+   },
+   {
+    "key": "provider",
+    "value": ""
+   },
+   {
+    "key": "resource-type",
+    "value": "dataset"
+   },
+   {
+    "key": "responsible-party",
+    "value": "Environment Agency (pointOfContact)"
+   },
+   {
+    "key": "spatial",
+    "value": "{\"type\": \"Polygon\", \"coordinates\": [[[2.072, 49.943], [-6.236, 49.943], [-6.236, 55.816], [2.072, 55.816], [2.072, 49.943]]]}"
+   },
+   {
+    "key": "spatial-data-service-type",
+    "value": ""
+   },
+   {
+    "key": "spatial-reference-system",
+    "value": "http://www.opengis.net/def/crs/EPSG/0/27700"
+   },
+   {
+    "key": "harvest_source_id",
+    "value": "552bd53a-8587-4019-9973-f93f1326f7cf"
+   },
+   {
+    "key": "harvest_source_title",
+    "value": "Environment Agency Data Sharing Platform"
+   }
+  ],
+  "resources": [
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-10-07T08:13:55.382200",
+    "description": "Authorised_Landfill_Boundaries_attributes_v2.0.4.pdf download on Defra Data Services Platform",
+    "format": "PDF",
+    "hash": "",
+    "id": "622e378d-6d91-4a85-ab71-60d89dda1605",
+    "last_modified": null,
+    "metadata_modified": "2026-10-07T08:13:55.316983",
+    "mimetype": "application/pdf",
+    "mimetype_inner": null,
+    "name": "Authorised_Landfill_Boundaries_attributes_v2.0.4.pdf",
+    "package_id": "ad695596-d71d-4cbb-8e32-99108371c0ee",
+    "position": 0,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/api/file/download?fileDataSetId=53d692bf-f288-4b38-a5b1-0627a62f6d26&fileName=Authorised_Landfill_Boundaries_attributes_v2.0.4.pdf",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-10-07T08:13:55.382202",
+    "description": "Authorised_Landfill_Sites_010k.lyr download on Defra Data Services Platform",
+    "format": "",
+    "hash": "",
+    "id": "3b8cccb7-ca61-4fe2-9ded-25803643f924",
+    "last_modified": null,
+    "metadata_modified": "2026-10-07T08:13:55.317059",
+    "mimetype": null,
+    "mimetype_inner": null,
+    "name": "Authorised_Landfill_Sites_010k.lyr",
+    "package_id": "ad695596-d71d-4cbb-8e32-99108371c0ee",
+    "position": 1,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/api/file/download?fileDataSetId=53d692bf-f288-4b38-a5b1-0627a62f6d26&fileName=Authorised_Landfill_Sites_010k.lyr",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-10-07T08:13:55.382203",
+    "description": "Permitted_Waste_Sites_Authorised_Landfill_Site_Boundaries.gdb.zip download on Defra Data Services Platform",
+    "format": "ZIP",
+    "hash": "",
+    "id": "22f055d0-7cfd-4a54-893a-78519cec7594",
+    "last_modified": null,
+    "metadata_modified": "2026-10-07T08:13:55.317110",
+    "mimetype": "application/zip",
+    "mimetype_inner": null,
+    "name": "Permitted_Waste_Sites_Authorised_Landfill_Site_Boundaries.gdb.zip",
+    "package_id": "ad695596-d71d-4cbb-8e32-99108371c0ee",
+    "position": 2,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/api/file/download?fileDataSetId=53d692bf-f288-4b38-a5b1-0627a62f6d26&fileName=Permitted_Waste_Sites_Authorised_Landfill_Site_Boundaries.gdb.zip",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-10-07T08:13:55.382205",
+    "description": "Permitted_Waste_Sites_Authorised_Landfill_Site_Boundaries.geojson.zip download on Defra Data Services Platform",
+    "format": "ZIP",
+    "hash": "",
+    "id": "7e53c74c-1b1f-4269-82aa-d390530bed8f",
+    "last_modified": null,
+    "metadata_modified": "2026-10-07T08:13:55.317157",
+    "mimetype": "application/zip",
+    "mimetype_inner": null,
+    "name": "Permitted_Waste_Sites_Authorised_Landfill_Site_Boundaries.geojson.zip",
+    "package_id": "ad695596-d71d-4cbb-8e32-99108371c0ee",
+    "position": 3,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/api/file/download?fileDataSetId=53d692bf-f288-4b38-a5b1-0627a62f6d26&fileName=Permitted_Waste_Sites_Authorised_Landfill_Site_Boundaries.geojson.zip",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-10-07T08:13:55.382205",
+    "description": "Permitted_Waste_Sites_Authorised_Landfill_Site_Boundaries.gpkg.zip download on Defra Data Services Platform",
+    "format": "ZIP",
+    "hash": "",
+    "id": "d5fa9461-e11f-4c0c-9b26-b48604b621d3",
+    "last_modified": null,
+    "metadata_modified": "2026-10-07T08:13:55.317200",
+    "mimetype": "application/zip",
+    "mimetype_inner": null,
+    "name": "Permitted_Waste_Sites_Authorised_Landfill_Site_Boundaries.gpkg.zip",
+    "package_id": "ad695596-d71d-4cbb-8e32-99108371c0ee",
+    "position": 4,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/api/file/download?fileDataSetId=53d692bf-f288-4b38-a5b1-0627a62f6d26&fileName=Permitted_Waste_Sites_Authorised_Landfill_Site_Boundaries.gpkg.zip",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-10-07T08:13:55.382206",
+    "description": "Permitted_Waste_Sites_Authorised_Landfill_Site_Boundaries.shp.zip download on Defra Data Services Platform",
+    "format": "ZIP",
+    "hash": "",
+    "id": "cdf7ee87-ef79-4baa-90da-20b715f2fdf5",
+    "last_modified": null,
+    "metadata_modified": "2026-10-07T08:13:55.317242",
+    "mimetype": "application/zip",
+    "mimetype_inner": null,
+    "name": "Permitted_Waste_Sites_Authorised_Landfill_Site_Boundaries.shp.zip",
+    "package_id": "ad695596-d71d-4cbb-8e32-99108371c0ee",
+    "position": 5,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/api/file/download?fileDataSetId=53d692bf-f288-4b38-a5b1-0627a62f6d26&fileName=Permitted_Waste_Sites_Authorised_Landfill_Site_Boundaries.shp.zip",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-10-07T08:13:55.382207",
+    "description": "Download data by area of interest",
+    "format": "",
+    "hash": "",
+    "id": "e3658c32-2b1e-4645-a3ba-ae57a60261a0",
+    "last_modified": null,
+    "metadata_modified": "2026-10-07T08:13:55.317281",
+    "mimetype": null,
+    "mimetype_inner": null,
+    "name": "PermittedWasteSitesAuthorisedLandfillSiteBoundaries_Download",
+    "package_id": "ad695596-d71d-4cbb-8e32-99108371c0ee",
+    "position": 6,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/explore/692eaecf-d465-11e4-ac2e-f0def148f590?download=true",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-10-07T08:13:55.382208",
+    "description": "Permitted Waste Sites - Authorised Landfill Site Boundaries WMS",
+    "format": "",
+    "hash": "",
+    "id": "b28e0df6-e25c-4c88-877d-23774da40b96",
+    "last_modified": null,
+    "metadata_modified": "2026-10-07T08:13:55.317321",
+    "mimetype": null,
+    "mimetype_inner": null,
+    "name": "PermittedWasteSitesAuthorisedLandfillSiteBoundaries_WMS",
+    "package_id": "ad695596-d71d-4cbb-8e32-99108371c0ee",
+    "position": 7,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/spatialdata/permitted-waste-sites-authorised-landfill-site-boundaries/wms",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-10-07T08:13:55.382208",
+    "description": "Permitted Waste Sites - Authorised Landfill Site Boundaries WFS",
+    "format": "",
+    "hash": "",
+    "id": "feecd4f2-77f8-458f-8220-0ff60702e7d6",
+    "last_modified": null,
+    "metadata_modified": "2026-10-07T08:13:55.317360",
+    "mimetype": null,
+    "mimetype_inner": null,
+    "name": "PermittedWasteSitesAuthorisedLandfillSiteBoundaries_WFS",
+    "package_id": "ad695596-d71d-4cbb-8e32-99108371c0ee",
+    "position": 8,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/spatialdata/permitted-waste-sites-authorised-landfill-site-boundaries/wfs",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-10-07T08:13:55.382209",
+    "description": "OGC API - Features service",
+    "format": "",
+    "hash": "",
+    "id": "cbbfa57a-a08a-41f6-8e80-c726e4fcbd90",
+    "last_modified": null,
+    "metadata_modified": "2026-10-07T08:13:55.317399",
+    "mimetype": null,
+    "mimetype_inner": null,
+    "name": "OGC API - Features service",
+    "package_id": "ad695596-d71d-4cbb-8e32-99108371c0ee",
+    "position": 9,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/spatialdata/permitted-waste-sites-authorised-landfill-site-boundaries/ogc/features/v1",
+    "url_type": null
+   }
+  ],
+  "tags": [
+   {
+    "display_name": "EAPotential",
+    "id": "597083fa-68b7-4875-9e9c-19be4af72b10",
+    "name": "EAPotential",
+    "state": "active",
+    "vocabulary_id": null
+   },
+   {
+    "display_name": "environment",
+    "id": "aaa2ee64-885c-4ff1-b881-c097ee97eda8",
+    "name": "environment",
+    "state": "active",
+    "vocabulary_id": null
+   },
+   {
+    "display_name": "landfill",
+    "id": "8ea00932-3a88-4443-8ba3-c8e6d6821400",
+    "name": "landfill",
+    "state": "active",
+    "vocabulary_id": null
+   },
+   {
+    "display_name": "planningCadastre",
+    "id": "432ab80d-fb42-45b5-a4eb-380b5d375926",
+    "name": "planningCadastre",
+    "state": "active",
+    "vocabulary_id": null
+   },
+   {
+    "display_name": "waste disposal in the ground",
+    "id": "b149599a-9f0d-44a5-ba19-dc22faab8b8f",
+    "name": "waste disposal in the ground",
+    "state": "active",
+    "vocabulary_id": null
+   },
+   {
+    "display_name": "waste management",
+    "id": "5c610ec7-1b6e-4dd9-b8ef-d27d6be5e96a",
+    "name": "waste management",
+    "state": "active",
+    "vocabulary_id": null
+   }
+  ],
+  "groups": [],
+  "relationships_as_subject": [],
+  "relationships_as_object": [],
+  "harvest": [
+   {
+    "key": "harvest_object_id",
+    "value": "f0022a6c-20c6-43ca-a8ab-17293d378d5b"
+   },
+   {
+    "key": "harvest_source_id",
+    "value": "552bd53a-8587-4019-9973-f93f1326f7cf"
+   },
+   {
+    "key": "harvest_source_title",
+    "value": "Environment Agency Data Sharing Platform"
+   }
+  ]
+ }
+}

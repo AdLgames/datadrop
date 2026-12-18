@@ -99,6 +99,9 @@ create issues (the workflows ask for `issues: write`).
 4. **Actions → 01 daily watcher → Run workflow**: the first run records a baseline
    for each watch and opens no issue. After that it runs daily at 06:11 UTC and
    opens "🚨 New UK PFAS data detected (date)" when something new appears.
+5. **Actions → 05 monthly bulk → Run workflow**: loads the EA historic and
+   authorised landfill boundaries for the pilot (about 4,300 features, ~15 MB in
+   Neon). After that it runs on the 4th of each month at 02:09 UTC.
 
 ## Local development
 

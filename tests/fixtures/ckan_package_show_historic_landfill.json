@@ -1,0 +1,414 @@
+{
+ "help": "https://ckan.publishing.service.gov.uk/api/3/action/help_show?name=package_show",
+ "success": true,
+ "result": {
+  "contact-email": "redacted@example.invalid",
+  "creator_user_id": "60e687bf-a6d8-43e2-a50e-efab84b27952",
+  "id": "17edf94f-6de3-4034-b66b-004ebd0dd010",
+  "isopen": false,
+  "license_id": null,
+  "license_title": null,
+  "metadata_created": "2015-09-30T10:34:50.831576",
+  "metadata_modified": "2026-10-07T08:09:32.359624",
+  "name": "historic-landfill-sites1",
+  "notes": "This dataset is currently updated every 6 months.  Data on landfill sites that are surrendered or revoked will move from the Authorised Landfill Layer but may not be updated into this dataset on the same frequency. \n\nThis data is a national historic landfill dataset that defines the location of and provides specific attributes for known historic landfill sites. An historic landfill is a site where there is no environmental permit in force. The Environment Agency is not the regulator for historic landfills. The dataset includes sites that existed before landfills were regulated. Much of this pre-licensing data was derived from a national survey in the early 1990s so it may be incomplete. It also includes sites that were licensed (permitted) where that licence is no longer in force, in accordance with the legislation at the time. The Historic Landfill dataset includes information that is held by either the local authority or the Environment Agency. The data is available in ESRI shape file format, with the boundaries digitised from a base scale of 1:10,000 and an associated attribute table comprising 34 fields. Where information is available, the polygons and attributes describe where the sites were located, when they were used, who used them and what was deposited. Where sites were licensed, there are name and address fields, licensee and operator information, licence issue and surrender dates, first and last input dates and waste types, together with some historical comments. Where an attribute is incomplete, that detail is not available. Attribution statement: © Environment Agency copyright and/or database right 2024. All rights reserved.\nContains information © Local Authorities",
+  "num_resources": 9,
+  "num_tags": 7,
+  "organization": {
+   "id": "11c51f05-a8bf-4f58-9b95-7ab55f9546d7",
+   "name": "environment-agency",
+   "title": "Environment Agency",
+   "type": "organization",
+   "description": "The Environment Agency (EA) protects and improves the environment and promotes sustainable development. It plays a central role in implementing the government's environmental strategy in England. The Environment Agency plays a lead role in managing flood risk and works to minimise the impact of flooding.\r\n\r\nEA is an executive non-departmental public body of the Department for Environment, Food & Rural Affairs\r\n\r\nhttps://www.gov.uk/government/organisations/environment-agency\r\n",
+   "image_url": "",
+   "created": "2012-06-27T14:51:35.391725",
+   "is_organization": true,
+   "approval_status": "pending",
+   "state": "active"
+  },
+  "owner_org": "11c51f05-a8bf-4f58-9b95-7ab55f9546d7",
+  "private": false,
+  "state": "active",
+  "temporal_coverage-from": [
+   "1930-01-01"
+  ],
+  "temporal_coverage-to": [
+   "2099-12-31"
+  ],
+  "title": "Historic Landfill Sites",
+  "type": "dataset",
+  "url": null,
+  "version": null,
+  "extras": [
+   {
+    "key": "UKLP",
+    "value": "True"
+   },
+   {
+    "key": "access_constraints",
+    "value": "[\"1. Notwithstanding the fact that the standard wording of the Environment Agency Conditional Licence indicates that it is perpetual, this Licence has a limited duration of one year at the end of which it will terminate automatically without notice.\\n2.1.  The Information contains some data that we believe is within the definition of \\u201cpersonal data\\u201d under the Data Protection Act 1998 but we consider that we will not be in breach of the Act if we disclose it to you with conditions set out in this condition and the condition above.  This personal data comprises information relating to individuals, or to sites operated by an individual or partnership of individuals.                                     \\n2.2 Under the Act a person who holds and uses or passes to others personal data is responsible for any compliance with the Act and so we have no option but to warn you that this means you have responsibility to check that you are compliant with the Act in respect of this personal data.\", \"1. Notwithstanding the fact that the standard wording of the Environment Agency Conditional Licence indicates that it is perpetual, this Licence has a limited duration of one year at the end of which it will terminate automatically without notice.\\n2.1.  The Information contains some data that we believe is within the definition of \\u201cpersonal data\\u201d under the Data Protection Act 1998 but we consider that we will not be in breach of the Act if we disclose it to you with conditions set out in this condition and the condition above.  This personal data comprises information relating to individuals, or to sites operated by an individual or partnership of individuals.                                     \\n2.2 Under the Act a person who holds and uses or passes to others personal data is responsible for any compliance with the Act and so we have no option but to warn you that this means you have responsibility to check that you are compliant with the Act in respect of this personal data.\"]"
+   },
+   {
+    "key": "bbox-east-long",
+    "value": "2.072"
+   },
+   {
+    "key": "bbox-north-lat",
+    "value": "55.816"
+   },
+   {
+    "key": "bbox-south-lat",
+    "value": "49.943"
+   },
+   {
+    "key": "bbox-west-long",
+    "value": "-6.236"
+   },
+   {
+    "key": "coupled-resource",
+    "value": "[]"
+   },
+   {
+    "key": "dataset-reference-date",
+    "value": "[{\"type\": \"creation\", \"value\": \"1948-01-01\"}, {\"type\": \"revision\", \"value\": \"2026-09-09\"}]"
+   },
+   {
+    "key": "frequency-of-update",
+    "value": "asNeeded"
+   },
+   {
+    "key": "guid",
+    "value": "7a955570-d465-11e4-a37c-f0def148f590"
+   },
+   {
+    "key": "harvest_object_id",
+    "value": "e04163c1-db70-4661-9ea9-5eb389ff4bea"
+   },
+   {
+    "key": "licence",
+    "value": "[\"Environment Agency Conditional Licence (https://www.gov.uk/government/publications/environment-agency-conditional-licence/environment-agency-conditional-licence)\", \"1. Notwithstanding the fact that the standard wording of the Environment Agency Conditional Licence indicates that it is perpetual, this Licence has a limited duration of one year at the end of which it will terminate automatically without notice.\\n2.1.  The Information contains some data that we believe is within the definition of \\u201cpersonal data\\u201d under the Data Protection Act 1998 but we consider that we will not be in breach of the Act if we disclose it to you with conditions set out in this condition and the condition above.  This personal data comprises information relating to individuals, or to sites operated by an individual or partnership of individuals.                                     \\n2.2 Under the Act a person who holds and uses or passes to others personal data is responsible for any compliance with the Act and so we have no option but to warn you that this means you have responsibility to check that you are compliant with the Act in respect of this personal data.\"]"
+   },
+   {
+    "key": "metadata-date",
+    "value": "2026-10-02"
+   },
+   {
+    "key": "metadata-language",
+    "value": "eng"
+   },
+   {
+    "key": "progress",
+    "value": ""
+   },
+   {
+    "key": "provider",
+    "value": ""
+   },
+   {
+    "key": "resource-type",
+    "value": "dataset"
+   },
+   {
+    "key": "responsible-party",
+    "value": "Environment Agency (pointOfContact)"
+   },
+   {
+    "key": "spatial",
+    "value": "{\"type\": \"Polygon\", \"coordinates\": [[[2.072, 49.943], [-6.236, 49.943], [-6.236, 55.816], [2.072, 55.816], [2.072, 49.943]]]}"
+   },
+   {
+    "key": "spatial-data-service-type",
+    "value": ""
+   },
+   {
+    "key": "spatial-reference-system",
+    "value": "http://www.opengis.net/def/crs/EPSG/0/27700"
+   },
+   {
+    "key": "harvest_source_id",
+    "value": "552bd53a-8587-4019-9973-f93f1326f7cf"
+   },
+   {
+    "key": "harvest_source_title",
+    "value": "Environment Agency Data Sharing Platform"
+   }
+  ],
+  "resources": [
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-10-07T08:09:32.441398",
+    "description": "Historic_Landfill_Sites.gdb.zip download on Defra Data Services Platform",
+    "format": "ZIP",
+    "hash": "",
+    "id": "56477497-9a6d-4285-a4aa-b1db35cf313c",
+    "last_modified": null,
+    "metadata_modified": "2026-10-07T08:09:32.368432",
+    "mimetype": "application/zip",
+    "mimetype_inner": null,
+    "name": "Historic_Landfill_Sites.gdb.zip",
+    "package_id": "17edf94f-6de3-4034-b66b-004ebd0dd010",
+    "position": 0,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/api/file/download?fileDataSetId=ad5d67b4-9972-4519-8c41-887ea760ef06&fileName=Historic_Landfill_Sites.gdb.zip",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-10-07T08:09:32.441400",
+    "description": "Historic_Landfill_Sites.geojson.zip download on Defra Data Services Platform",
+    "format": "ZIP",
+    "hash": "",
+    "id": "5ca11b23-1357-4a96-b717-4c0f66280e4d",
+    "last_modified": null,
+    "metadata_modified": "2026-10-07T08:09:32.368510",
+    "mimetype": "application/zip",
+    "mimetype_inner": null,
+    "name": "Historic_Landfill_Sites.geojson.zip",
+    "package_id": "17edf94f-6de3-4034-b66b-004ebd0dd010",
+    "position": 1,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/api/file/download?fileDataSetId=ad5d67b4-9972-4519-8c41-887ea760ef06&fileName=Historic_Landfill_Sites.geojson.zip",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-10-07T08:09:32.441401",
+    "description": "Historic_Landfill_Sites.gpkg.zip download on Defra Data Services Platform",
+    "format": "ZIP",
+    "hash": "",
+    "id": "52f910fb-9688-41eb-99ab-b9f08adfb55d",
+    "last_modified": null,
+    "metadata_modified": "2026-10-07T08:09:32.368562",
+    "mimetype": "application/zip",
+    "mimetype_inner": null,
+    "name": "Historic_Landfill_Sites.gpkg.zip",
+    "package_id": "17edf94f-6de3-4034-b66b-004ebd0dd010",
+    "position": 2,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/api/file/download?fileDataSetId=ad5d67b4-9972-4519-8c41-887ea760ef06&fileName=Historic_Landfill_Sites.gpkg.zip",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-10-07T08:09:32.441402",
+    "description": "Historic_Landfill_Sites.shp.zip download on Defra Data Services Platform",
+    "format": "ZIP",
+    "hash": "",
+    "id": "0da04289-25aa-4753-a5b9-236ff041c46d",
+    "last_modified": null,
+    "metadata_modified": "2026-10-07T08:09:32.368608",
+    "mimetype": "application/zip",
+    "mimetype_inner": null,
+    "name": "Historic_Landfill_Sites.shp.zip",
+    "package_id": "17edf94f-6de3-4034-b66b-004ebd0dd010",
+    "position": 3,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/api/file/download?fileDataSetId=ad5d67b4-9972-4519-8c41-887ea760ef06&fileName=Historic_Landfill_Sites.shp.zip",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-10-07T08:09:32.441403",
+    "description": "Historic_Landfill_Sites_010k.lyr download on Defra Data Services Platform",
+    "format": "",
+    "hash": "",
+    "id": "83b85990-e018-4106-b264-e62a64b040bb",
+    "last_modified": null,
+    "metadata_modified": "2026-10-07T08:09:32.368649",
+    "mimetype": null,
+    "mimetype_inner": null,
+    "name": "Historic_Landfill_Sites_010k.lyr",
+    "package_id": "17edf94f-6de3-4034-b66b-004ebd0dd010",
+    "position": 4,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/api/file/download?fileDataSetId=ad5d67b4-9972-4519-8c41-887ea760ef06&fileName=Historic_Landfill_Sites_010k.lyr",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-10-07T08:09:32.441404",
+    "description": "Download data by area of interest",
+    "format": "",
+    "hash": "",
+    "id": "7fa868ff-8e18-467c-be40-003400437003",
+    "last_modified": null,
+    "metadata_modified": "2026-10-07T08:09:32.368691",
+    "mimetype": null,
+    "mimetype_inner": null,
+    "name": "HistoricLandfill_Download",
+    "package_id": "17edf94f-6de3-4034-b66b-004ebd0dd010",
+    "position": 5,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/explore/7a955570-d465-11e4-a37c-f0def148f590?download=true",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-10-07T08:09:32.441405",
+    "description": "Historic Landfill WMS",
+    "format": "",
+    "hash": "",
+    "id": "77916506-7edb-4e2d-8ec2-f80d755276a3",
+    "last_modified": null,
+    "metadata_modified": "2026-10-07T08:09:32.368732",
+    "mimetype": null,
+    "mimetype_inner": null,
+    "name": "HistoricLandfill_WMS",
+    "package_id": "17edf94f-6de3-4034-b66b-004ebd0dd010",
+    "position": 6,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/spatialdata/historic-landfill/wms",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-10-07T08:09:32.441406",
+    "description": "Historic Landfill WFS",
+    "format": "",
+    "hash": "",
+    "id": "a354cefe-9adb-492c-a0ad-77217d73a5f0",
+    "last_modified": null,
+    "metadata_modified": "2026-10-07T08:09:32.368771",
+    "mimetype": null,
+    "mimetype_inner": null,
+    "name": "HistoricLandfill_WFS",
+    "package_id": "17edf94f-6de3-4034-b66b-004ebd0dd010",
+    "position": 7,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/spatialdata/historic-landfill/wfs",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-10-07T08:09:32.441407",
+    "description": "OGC API - Features service",
+    "format": "",
+    "hash": "",
+    "id": "a6e2e90f-2abf-406c-99b8-503dea5fe633",
+    "last_modified": null,
+    "metadata_modified": "2026-10-07T08:09:32.368810",
+    "mimetype": null,
+    "mimetype_inner": null,
+    "name": "OGC API - Features service",
+    "package_id": "17edf94f-6de3-4034-b66b-004ebd0dd010",
+    "position": 8,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/spatialdata/historic-landfill/ogc/features/v1",
+    "url_type": null
+   }
+  ],
+  "tags": [
+   {
+    "display_name": "Historic landfill",
+    "id": "434aa7d5-f306-4705-a027-42f476c1de6d",
+    "name": "Historic landfill",
+    "state": "active",
+    "vocabulary_id": null
+   },
+   {
+    "display_name": "environment",
+    "id": "aaa2ee64-885c-4ff1-b881-c097ee97eda8",
+    "name": "environment",
+    "state": "active",
+    "vocabulary_id": null
+   },
+   {
+    "display_name": "imageryBaseMapsEarthCover",
+    "id": "af58a39d-4c69-4bfd-9dc1-ee0de09e3c2f",
+    "name": "imageryBaseMapsEarthCover",
+    "state": "active",
+    "vocabulary_id": null
+   },
+   {
+    "display_name": "landfill",
+    "id": "8ea00932-3a88-4443-8ba3-c8e6d6821400",
+    "name": "landfill",
+    "state": "active",
+    "vocabulary_id": null
+   },
+   {
+    "display_name": "landfill gas",
+    "id": "d514b9ac-f671-4d3d-bf55-4590434903a0",
+    "name": "landfill gas",
+    "state": "active",
+    "vocabulary_id": null
+   },
+   {
+    "display_name": "landfill leachate",
+    "id": "8205f849-2bd4-4c4a-8f5c-d99ab0448324",
+    "name": "landfill leachate",
+    "state": "active",
+    "vocabulary_id": null
+   },
+   {
+    "display_name": "planningCadastre",
+    "id": "432ab80d-fb42-45b5-a4eb-380b5d375926",
+    "name": "planningCadastre",
+    "state": "active",
+    "vocabulary_id": null
+   }
+  ],
+  "groups": [],
+  "relationships_as_subject": [],
+  "relationships_as_object": [],
+  "harvest": [
+   {
+    "key": "harvest_object_id",
+    "value": "639b61fd-7813-4f05-9597-94e4e892a26d"
+   },
+   {
+    "key": "harvest_source_id",
+    "value": "552bd53a-8587-4019-9973-f93f1326f7cf"
+   },
+   {
+    "key": "harvest_source_title",
+    "value": "Environment Agency Data Sharing Platform"
+   }
+  ]
+ }
+}

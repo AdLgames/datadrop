@@ -8,7 +8,8 @@
     "migrate": "uv run python -m agents.migrate",
     "boundaries": "uv run python -m agents.la_boundaries",
     "selftest": "uv run python -m agents.selftest",
-    "watcher": "uv run python -m agents.ea_daily_watcher"
+    "watcher": "uv run python -m agents.ea_daily_watcher",
+    "landfills": "uv run python -m agents.ea_landfills"
   },
   "dependencies": {
     "@neon/config": "^1.18.0",
