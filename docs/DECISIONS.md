@@ -116,3 +116,22 @@ and picks up later tables through default privileges.
 `package.json` exists because `neon.ts` needs `@neon/config`. Its scripts (`build`,
 `test`, `migrate`, `boundaries`, `selftest`) are thin wrappers over `uv`. The
 pipeline itself stays Python.
+
+### Connections fetched from the Neon API in Actions
+Neon's GitHub integration put `NEON_API_KEY` (secret) and `NEON_PROJECT_ID` in the
+repo. The workflows use them to fetch direct connection strings per run
+(`neon connection-string <branch> --role-name <role>`), so no database password
+is stored in GitHub. The cost is one `npx neon` call (a few seconds) per job.
+00 setup rotates the `ingest` password through Neon (`neon roles reset-password`)
+in Neon's documented order (NOLOGIN + grants, reset, LOGIN). Agents always fetch
+the current one. Explicit `DATABASE_URL` / `MIGRATE_DATABASE_URL` secrets still win.
+
+### `ARCHIVE_MODE=skip` before R2 exists
+So the Neon setup can be run before Cloudflare R2 is configured, agent runs on
+GitHub without R2 secrets skip raw archiving. Nothing goes in `raw_objects`, so
+the sha256 dedupe doesn't later stop the real upload.
+
+### Action versions bumped (Node 20 deprecation)
+The first Actions run warned that Node 20 actions are deprecated. Checked each
+`action.yml`: `actions/checkout@v5` and `astral-sh/setup-uv@v7` run on node24
+(`setup-uv@v6` is still node20). `enable-cache` still exists in setup-uv v7.

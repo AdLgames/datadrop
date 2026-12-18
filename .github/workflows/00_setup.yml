@@ -1,5 +1,5 @@
-# One-off / occasional: apply SQL migrations, then (re)load the LA polygons that
-# define the scope. Run by hand after merging a new sql/NNN_*.sql or when ONS
+# One-off / occasional: apply SQL migrations and the ingest role, then (re)load the
+# LA polygons that define the scope. Run by hand after merging a new sql/NNN_*.sql or when ONS
 # publishes a new boundary vintage (update config/scope.yaml first).
 name: 00 setup (migrate + LA boundaries)
 
@@ -21,16 +21,44 @@ jobs:
     timeout-minutes: 10
     concurrency:
       group: migrate
+    env:
+      # Owner and ingest URLs come from the Neon API (NEON_API_KEY, added by Neon's
+      # GitHub integration) unless MIGRATE_DATABASE_URL / DATABASE_URL secrets exist.
+      HAS_MIGRATE_SECRET: ${{ secrets.MIGRATE_DATABASE_URL != '' }}
+      HAS_DB_SECRET: ${{ secrets.DATABASE_URL != '' }}
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID || secrets.NEON_PROJECT_ID }}
+      NEON_BRANCH: ${{ vars.NEON_BRANCH || 'production' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
       - run: uv sync --frozen --no-dev
-      - run: uv run --no-dev python -m agents.migrate
+
+      - name: Resolve Neon connection (owner)
+        if: env.HAS_MIGRATE_SECRET != 'true'
+        run: scripts/neon_url.sh neondb_owner NEON_OWNER_URL
+
+      - name: Apply migrations and role grants
+        run: uv run --no-dev python -m agents.migrate --roles
         env:
-          # owner-level connection; agents use the least-privilege DATABASE_URL
-          MIGRATE_DATABASE_URL: ${{ secrets.MIGRATE_DATABASE_URL }}
+          MIGRATE_DATABASE_URL: ${{ secrets.MIGRATE_DATABASE_URL || env.NEON_OWNER_URL }}
+
+      # Neon's order for SQL-created roles: create NOLOGIN + grants (above), reset the
+      # password through Neon, then allow login. Re-running rotates the password; the
+      # agents fetch the current URL from Neon on every run, so nothing else changes.
+      - name: Set ingest password through Neon
+        if: env.HAS_DB_SECRET != 'true'
+        run: |
+          npx -y neon@latest roles reset-password ingest \
+            --project-id "$NEON_PROJECT_ID" --branch "$NEON_BRANCH" > /dev/null
+          echo "ingest password reset (not printed)"
+
+      - name: Allow ingest to log in
+        run: uv run --no-dev python -m agents.migrate --enable-login ingest
+        env:
+          MIGRATE_DATABASE_URL: ${{ secrets.MIGRATE_DATABASE_URL || env.NEON_OWNER_URL }}
 
   la_boundaries:
     needs: migrate

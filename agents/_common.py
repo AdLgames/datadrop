@@ -905,13 +905,18 @@ class R2Store:
             return False
 
 
-def object_store() -> LocalStore | R2Store:
+def object_store() -> LocalStore | R2Store | None:
+    """R2 when configured; LOCAL_OBJECT_STORE for local runs; None (archiving skipped,
+    nothing recorded in raw_objects) when ARCHIVE_MODE=skip, e.g. before R2 exists."""
+    if os.environ.get("ARCHIVE_MODE") == "skip":
+        log.warning("ARCHIVE_MODE=skip: raw files are NOT archived on this run")
+        return None
     if os.environ.get("R2_ENDPOINT"):
         return R2Store()
     local = os.environ.get("LOCAL_OBJECT_STORE")
     if local:
         return LocalStore(local)
-    raise RuntimeError("Set R2_* secrets, or LOCAL_OBJECT_STORE for a local dry run")
+    raise RuntimeError("Set R2_* secrets, LOCAL_OBJECT_STORE for a local run, or ARCHIVE_MODE=skip")
 
 
 _SAFE_NAME = re.compile(r"[^A-Za-z0-9._-]+")
@@ -925,7 +930,7 @@ def raw_key(source_id: str, filename: str, when: dt.date | None = None) -> str:
 
 def archive_file(
     cur: psycopg.Cursor,
-    store: LocalStore | R2Store,
+    store: LocalStore | R2Store | None,
     *,
     source_id: str,
     path: str | os.PathLike[str],
@@ -934,12 +939,15 @@ def archive_file(
     origin_url: str | None = None,
     sha256: str | None = None,
     nbytes: int | None = None,
-) -> tuple[str, bool]:
+) -> tuple[str | None, bool]:
     """Archive a local file to raw/{source_id}/YYYY/MM/DD/{filename} (§4.5).
 
     Skips the upload if this source already has an object with the same sha256.
-    Returns (object_key, uploaded).
+    Returns (object_key, uploaded); (None, False) when archiving is off (store=None),
+    in which case nothing is recorded, so the file is archived once R2 exists.
     """
+    if store is None:
+        return None, False
     path = Path(path)
     if sha256 is None or nbytes is None:
         sha256, nbytes = sha256_file(path)
