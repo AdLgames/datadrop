@@ -130,3 +130,8 @@ the current one. Explicit `DATABASE_URL` / `MIGRATE_DATABASE_URL` secrets still 
 So the Neon setup can be run before Cloudflare R2 is configured, agent runs on
 GitHub without R2 secrets skip raw archiving. Nothing goes in `raw_objects`, so
 the sha256 dedupe doesn't later stop the real upload.
+
+### Action versions bumped (Node 20 deprecation)
+The first Actions run warned that Node 20 actions are deprecated. Checked each
+`action.yml`: `actions/checkout@v5` and `astral-sh/setup-uv@v7` run on node24
+(`setup-uv@v6` is still node20). `enable-cache` still exists in setup-uv v7.
