@@ -1,0 +1,60 @@
+# Geographic scope. RUN_SCOPE (env) picks one of the scopes below; default: pilot.
+# LAD codes verified against ONS "Local Authority Districts (May 2026) Boundaries UK BGC"
+# on 2026-12-18. See docs/DECISIONS.md.
+
+default_scope: pilot
+buffer_m: 5000            # every scope polygon is buffered by this much (EPSG:27700)
+storage_crs: 4326
+analysis_crs: 27700
+
+boundaries:
+  source_id: ons_lad_2026
+  # ArcGIS FeatureServer layer; discover newer vintages at
+  # https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services?f=json
+  layer_url: https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/Local_Authority_Districts_May_2026_Boundaries_UK_BGC/FeatureServer/0
+  vintage: LAD_MAY_2026_UK_BGC
+  code_field: LAD26CD
+  name_field: LAD26NM
+  page_size: 200
+
+scopes:
+  pilot:
+    description: Northern pilot - Yorkshire (ceremonial counties, unitary basis) and Lancashire
+    lad_codes:
+      north_yorkshire:
+        - E06000065   # North Yorkshire (unitary since Apr 2023)
+      york:
+        - E06000014   # York
+      east_yorkshire:
+        - E06000011   # East Riding of Yorkshire
+      hull:
+        - E06000010   # Kingston upon Hull, City of
+      west_yorkshire:
+        - E08000032   # Bradford
+        - E08000033   # Calderdale
+        - E08000034   # Kirklees
+        - E08000035   # Leeds
+        - E08000036   # Wakefield
+      south_yorkshire:
+        - E08000038   # Barnsley  (was E08000016 before 2019)
+        - E08000017   # Doncaster
+        - E08000018   # Rotherham
+        - E08000039   # Sheffield (was E08000019 before 2019)
+      lancashire:
+        - E07000117   # Burnley
+        - E07000118   # Chorley
+        - E07000119   # Fylde
+        - E07000120   # Hyndburn
+        - E07000121   # Lancaster
+        - E07000122   # Pendle
+        - E07000123   # Preston
+        - E07000124   # Ribble Valley
+        - E07000125   # Rossendale
+        - E07000126   # South Ribble
+        - E07000127   # West Lancashire
+        - E07000128   # Wyre
+        - E06000008   # Blackburn with Darwen
+        - E06000009   # Blackpool
+  national:
+    description: All local authority districts in England (EA data covers England only)
+    lad_code_prefixes: ["E"]

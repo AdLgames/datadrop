@@ -1,0 +1,43 @@
+# One-off / occasional: apply SQL migrations, then (re)load the LA polygons that
+# define the scope. Run by hand after merging a new sql/NNN_*.sql or when ONS
+# publishes a new boundary vintage (update config/scope.yaml first).
+name: 00 setup (migrate + LA boundaries)
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_scope:
+        type: choice
+        options: [pilot, national]
+        default: pilot
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: migrate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --frozen --no-dev
+      - run: uv run --no-dev python -m agents.migrate
+        env:
+          # owner-level connection; agents use the least-privilege DATABASE_URL
+          MIGRATE_DATABASE_URL: ${{ secrets.MIGRATE_DATABASE_URL }}
+
+  la_boundaries:
+    needs: migrate
+    uses: ./.github/workflows/_run_agent.yml
+    with:
+      agent: la_boundaries
+      deadline_min: 10
+      timeout_min: 18
+      run_scope: ${{ inputs.run_scope }}
+    secrets: inherit

@@ -1,0 +1,15 @@
+# No data in git (CLAUDE.md §9): data lives in R2 and Neon.
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.env
+.env.*
+/data/
+/tmp/
+*.zip
+*.gpkg
+*.parquet
+*.part
+.local_r2/
