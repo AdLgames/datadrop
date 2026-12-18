@@ -1,0 +1,118 @@
+# A3 receptor_zones (CLAUDE.md §6). Receptor polygons -> receptor_zones; OS Open
+# Rivers links -> river_network. Download URLs are discovered at runtime (CKAN
+# package_show / OS Downloads API). Field names checked live on 2026-12-18.
+#
+# Polygon layers
+#   zone_type            fixed zone_type, or zone_type_field + zone_type_map
+#   id_field             source id; null = derive "<zone_type>:<sha256 of geometry>"
+#   name_field           receptor_zones.name
+#   attrs                attrs key -> column (dates -> ISO, nulls dropped)
+#   enabled: false       layer is skipped (reason recorded in docs/DECISIONS.md)
+# Every polygon is stored simplified (simplify_tolerance_m in EPSG:27700); the
+# unsimplified in-scope originals go to R2 as GeoParquet.
+
+ckan_api: https://ckan.publishing.service.gov.uk/api/action/package_show
+os_downloads_api: https://api.os.uk/downloads/v1
+batch_size: 500
+simplify_tolerance_m: 5
+
+layers:
+  spz:
+    source_id: ea_spz
+    ckan_package: source-protection-zones-merged1
+    resource_suffix: .gpkg.zip
+    id_field: null            # the layer has one column, "number"
+    zone_type_field: number
+    zone_type_map:
+      "1": spz1
+      "2": spz2
+      "3": spz3
+      "4": spz4
+      "1c": spz1c             # "c" zones: subsurface activity (see DECISIONS)
+      "2c": spz2c
+      "3c": spz3c
+    name_field: null
+    attrs:
+      spz_number: number
+
+  wfd_river:
+    source_id: ea_wfd_c4_river_catchments
+    ckan_package: wfd-river-water-body-catchments-cycle-4-classification-2025-full-resolution
+    resource_suffix: .gpkg.zip
+    zone_type: wfd_river
+    id_field: water_body_id
+    name_field: water_body_name
+    attrs:
+      water_body_type: water_body_type
+      hmwb: water_body_hmd
+      typology: water_body_typology
+      operational_catchment: operational_catchment
+      opcat_id: opcat_id
+      management_catchment: management_catchment
+      mancat_id: mancat_id
+      river_basin_district: river_basin_district
+      classification_year: classification_year
+      overall_class: overall_water_body_class
+      ecological_class: ecological_class
+      chemical_class: chemical_class
+      priority_hazardous_substances: priority_hazardous_substances
+      priority_substances_class: priority_substances_class
+      specific_pollutants_class: specific_pollutants_class
+      drinking_water_protected_area: drinking_water_protected_area
+
+  wfd_gw:
+    source_id: ea_wfd_c4_groundwater_bodies
+    ckan_package: wfd-groundwater-bodies-cycle-4-classification-2025-full-resolution
+    resource_suffix: .gpkg.zip
+    zone_type: wfd_gw
+    id_field: water_body_id
+    name_field: water_body_name
+    attrs:
+      typology: water_body_typology
+      operational_catchment: operational_catchment
+      opcat_id: opcat_id
+      management_catchment: management_catchment
+      river_basin_district: river_basin_district
+      classification_year: classification_year
+      overall_class: overall_water_body_class
+      quantitative_class: quantitative_status_class
+      chemical_class: chemical_class
+      drinking_water_pa_class: chem_drinking_water_pa_class
+      trend_assessment: trend_assessment_class_gw
+      drinking_water_protected_area: drinking_water_protected_area
+
+  op_catchment:
+    source_id: ea_wfd_c4_operational_catchments
+    ckan_package: wfd-surface-water-operational-catchments-cycle-4
+    resource_suffix: .gpkg.zip
+    zone_type: op_catchment
+    id_field: opcat_id
+    name_field: operational_catchment
+    attrs:
+      catchment_type: catchment_type
+      management_catchment: management_catchment
+      mancat_id: mancat_id
+      river_basin_district: river_basin_district
+      rbd_id: rbd_id
+
+  # Aquifer designation (bedrock / superficial) is a BGS/EA product under the BGS
+  # Digital Data Licence: view-only on MAGIC, download licensed per km². Not open
+  # data, so not ingested. See docs/DECISIONS.md.
+  aquifer_bedrock:
+    enabled: false
+  aquifer_superficial:
+    enabled: false
+
+rivers:
+  source_id: os_open_rivers
+  os_product: OpenRivers
+  os_format: GeoPackage
+  gpkg_member: oprvrs_gb.gpkg
+  layer: watercourse_link
+  id_field: id
+  from_field: start_node
+  to_field: end_node
+  flow_field: flow_direction
+  reverse_values: ["in opposite direction"]
+  name_fields: [watercourse_name, watercourse_name_alternative]
+  form_field: form

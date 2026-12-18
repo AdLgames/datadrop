@@ -1,5 +1,6 @@
 # Monthly bulk snapshots (CLAUDE.md §5.2). Jobs run one after another (needs:) so
-# they never compete for the database. companies_sic and hmlr_inspire join later.
+# they never compete for the database. receptor_zones (A3) rides here too: its
+# sources are monthly-or-slower snapshots. companies_sic and hmlr_inspire join later.
 name: 05 monthly bulk
 
 on:
@@ -16,6 +17,18 @@ jobs:
     uses: ./.github/workflows/_run_agent.yml
     with:
       agent: ea_landfills
+      deadline_min: 20
+      timeout_min: 28
+    secrets: inherit
+
+  receptors:
+    needs: landfills
+    # run even if landfills failed: the layers are independent, and a landfill
+    # failure already opens its own issue
+    if: ${{ !cancelled() }}
+    uses: ./.github/workflows/_run_agent.yml
+    with:
+      agent: receptor_zones
       deadline_min: 20
       timeout_min: 28
     secrets: inherit

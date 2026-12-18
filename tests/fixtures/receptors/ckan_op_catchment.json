@@ -1,0 +1,430 @@
+{
+ "help": "https://ckan.publishing.service.gov.uk/api/3/action/help_show?name=package_show",
+ "success": true,
+ "result": {
+  "contact-email": "redacted@example.invalid",
+  "creator_user_id": "fe27eda4-4fcf-46e5-8818-5fdb2b0a52f9",
+  "id": "2d1688dc-8474-4f38-af85-b72be06e1ffd",
+  "isopen": false,
+  "license_id": null,
+  "license_title": null,
+  "metadata_created": "2026-08-07T08:59:27.278866",
+  "metadata_modified": "2026-09-18T14:49:52.719468",
+  "name": "wfd-surface-water-operational-catchments-cycle-4",
+  "notes": "This is a polygon dataset showing Surface Water Operational Catchments, created to meet the requirements of the Water Framework Directive (WFD). Operational Catchments are larger than catchments associated with water bodies, but they are smaller than Management Catchments. They contain multiple water bodies.\n\nOperational Catchments are a way of grouping WFD Water Bodies together for the purposes of economic appraisal. Every water body has been assigned to an Operational Catchment. They are not always hydrologically correct catchments as the river water bodies may have been grouped based on pressures and measures than hydrology. The Surface Water Operational Catchments dataset also extends to cover Transitional and Coastal Water Bodies. It excludes the underlying groundwater, and linear artificial waters which are published separately.\n\nCreated using hydrological models based on EA LiDAR data informed with the Detailed River Network which has residual Ordnance Survey rights.\n\nThere is a layer file associated with this dataset which is called WFD_Surface_Water_Operational_Catchments_Cycle_4.lyrx. Please note that there are limitations with the shapefile format of the data. The data applies to Cycle 4 of the WFD.\n\nSee the Environment Agency's Water Hub for more information (link below). Attribution statement: © Environment Agency copyright and/or database right 2026. All rights reserved. ",
+  "num_resources": 10,
+  "num_tags": 6,
+  "organization": {
+   "id": "11c51f05-a8bf-4f58-9b95-7ab55f9546d7",
+   "name": "environment-agency",
+   "title": "Environment Agency",
+   "type": "organization",
+   "description": "The Environment Agency (EA) protects and improves the environment and promotes sustainable development. It plays a central role in implementing the government's environmental strategy in England. The Environment Agency plays a lead role in managing flood risk and works to minimise the impact of flooding.\r\n\r\nEA is an executive non-departmental public body of the Department for Environment, Food & Rural Affairs\r\n\r\nhttps://www.gov.uk/government/organisations/environment-agency\r\n",
+   "image_url": "",
+   "created": "2012-06-27T14:51:35.391725",
+   "is_organization": true,
+   "approval_status": "pending",
+   "state": "active"
+  },
+  "owner_org": "11c51f05-a8bf-4f58-9b95-7ab55f9546d7",
+  "private": false,
+  "state": "active",
+  "temporal_coverage-from": [
+   "2026-01-01"
+  ],
+  "temporal_coverage-to": [
+   "2029-12-31"
+  ],
+  "title": "WFD Surface Water Operational Catchments Cycle 4",
+  "type": "dataset",
+  "url": null,
+  "version": null,
+  "extras": [
+   {
+    "key": "UKLP",
+    "value": "True"
+   },
+   {
+    "key": "access_constraints",
+    "value": "[\"There are no public access constraints to this data. Use of this data is subject to the licence identified.\", \"There are no public access constraints to this data. Use of this data is subject to the licence identified.\"]"
+   },
+   {
+    "key": "bbox-east-long",
+    "value": "1.76370560966352"
+   },
+   {
+    "key": "bbox-north-lat",
+    "value": "55.8111151497005"
+   },
+   {
+    "key": "bbox-south-lat",
+    "value": "49.8647926358421"
+   },
+   {
+    "key": "bbox-west-long",
+    "value": "-6.41866722959945"
+   },
+   {
+    "key": "coupled-resource",
+    "value": "[]"
+   },
+   {
+    "key": "dataset-reference-date",
+    "value": "[{\"type\": \"creation\", \"value\": \"2026-07-15\"}, {\"type\": \"publication\", \"value\": \"2026-08-06\"}, {\"type\": \"revision\", \"value\": \"2026-07-15\"}]"
+   },
+   {
+    "key": "frequency-of-update",
+    "value": "notPlanned"
+   },
+   {
+    "key": "guid",
+    "value": "70e304bb-8fdb-4a98-af6f-62c7e6f38665"
+   },
+   {
+    "key": "harvest_object_id",
+    "value": "100687a6-4e0b-4635-a305-3a0be83f5eca"
+   },
+   {
+    "key": "licence",
+    "value": "[\"Open Government Licence\"]"
+   },
+   {
+    "key": "metadata-date",
+    "value": "2026-09-16"
+   },
+   {
+    "key": "metadata-language",
+    "value": "eng"
+   },
+   {
+    "key": "progress",
+    "value": ""
+   },
+   {
+    "key": "provider",
+    "value": ""
+   },
+   {
+    "key": "resource-type",
+    "value": "dataset"
+   },
+   {
+    "key": "responsible-party",
+    "value": "Environment Agency (pointOfContact)"
+   },
+   {
+    "key": "spatial",
+    "value": "{\"type\": \"Polygon\", \"coordinates\": [[[1.76370560966352, 49.8647926358421], [-6.41866722959945, 49.8647926358421], [-6.41866722959945, 55.8111151497005], [1.76370560966352, 55.8111151497005], [1.76370560966352, 49.8647926358421]]]}"
+   },
+   {
+    "key": "spatial-data-service-type",
+    "value": ""
+   },
+   {
+    "key": "spatial-reference-system",
+    "value": "http://www.opengis.net/def/crs/EPSG/0/27700"
+   },
+   {
+    "key": "harvest_source_id",
+    "value": "552bd53a-8587-4019-9973-f93f1326f7cf"
+   },
+   {
+    "key": "harvest_source_title",
+    "value": "Environment Agency Data Sharing Platform"
+   }
+  ],
+  "resources": [
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-09-18T14:49:52.773203",
+    "description": "WFD_Surface_Water_Operational_Catchments_Cycle_4.gdb.zip download on Defra Data Services Platform",
+    "format": "ZIP",
+    "hash": "",
+    "id": "d4f6bd44-c3cf-4715-a75d-109cd49541d7",
+    "last_modified": null,
+    "metadata_modified": "2026-09-18T14:49:52.723432",
+    "mimetype": "application/zip",
+    "mimetype_inner": null,
+    "name": "WFD_Surface_Water_Operational_Catchments_Cycle_4.gdb.zip",
+    "package_id": "2d1688dc-8474-4f38-af85-b72be06e1ffd",
+    "position": 0,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/api/file/download?fileDataSetId=86b681db-1ef6-4c2d-913a-0ecfafd5d841&fileName=WFD_Surface_Water_Operational_Catchments_Cycle_4.gdb.zip",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-09-18T14:49:52.773205",
+    "description": "WFD_Surface_Water_Operational_Catchments_Cycle_4.geojson.zip download on Defra Data Services Platform",
+    "format": "ZIP",
+    "hash": "",
+    "id": "f11d441f-2990-4345-88b7-340a600a3888",
+    "last_modified": null,
+    "metadata_modified": "2026-09-18T14:49:52.723513",
+    "mimetype": "application/zip",
+    "mimetype_inner": null,
+    "name": "WFD_Surface_Water_Operational_Catchments_Cycle_4.geojson.zip",
+    "package_id": "2d1688dc-8474-4f38-af85-b72be06e1ffd",
+    "position": 1,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/api/file/download?fileDataSetId=86b681db-1ef6-4c2d-913a-0ecfafd5d841&fileName=WFD_Surface_Water_Operational_Catchments_Cycle_4.geojson.zip",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-09-18T14:49:52.773206",
+    "description": "WFD_Surface_Water_Operational_Catchments_Cycle_4.gpkg.zip download on Defra Data Services Platform",
+    "format": "ZIP",
+    "hash": "",
+    "id": "8b71c09b-eb54-4de0-b8a4-e7255c4b2817",
+    "last_modified": null,
+    "metadata_modified": "2026-09-18T14:49:52.723569",
+    "mimetype": "application/zip",
+    "mimetype_inner": null,
+    "name": "WFD_Surface_Water_Operational_Catchments_Cycle_4.gpkg.zip",
+    "package_id": "2d1688dc-8474-4f38-af85-b72be06e1ffd",
+    "position": 2,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/api/file/download?fileDataSetId=86b681db-1ef6-4c2d-913a-0ecfafd5d841&fileName=WFD_Surface_Water_Operational_Catchments_Cycle_4.gpkg.zip",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-09-18T14:49:52.773207",
+    "description": "WFD_Surface_Water_Operational_Catchments_Cycle_4.lyrx download on Defra Data Services Platform",
+    "format": "",
+    "hash": "",
+    "id": "d583aa1e-f4cf-4684-bb0b-ea454e2db5ec",
+    "last_modified": null,
+    "metadata_modified": "2026-09-18T14:49:52.723616",
+    "mimetype": null,
+    "mimetype_inner": null,
+    "name": "WFD_Surface_Water_Operational_Catchments_Cycle_4.lyrx",
+    "package_id": "2d1688dc-8474-4f38-af85-b72be06e1ffd",
+    "position": 3,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/api/file/download?fileDataSetId=86b681db-1ef6-4c2d-913a-0ecfafd5d841&fileName=WFD_Surface_Water_Operational_Catchments_Cycle_4.lyrx",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-09-18T14:49:52.773208",
+    "description": "WFD_Surface_Water_Operational_Catchments_Cycle_4.shp.zip download on Defra Data Services Platform",
+    "format": "ZIP",
+    "hash": "",
+    "id": "28be7402-fd00-432a-a845-d77a4e58d850",
+    "last_modified": null,
+    "metadata_modified": "2026-09-18T14:49:52.723662",
+    "mimetype": "application/zip",
+    "mimetype_inner": null,
+    "name": "WFD_Surface_Water_Operational_Catchments_Cycle_4.shp.zip",
+    "package_id": "2d1688dc-8474-4f38-af85-b72be06e1ffd",
+    "position": 4,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/api/file/download?fileDataSetId=86b681db-1ef6-4c2d-913a-0ecfafd5d841&fileName=WFD_Surface_Water_Operational_Catchments_Cycle_4.shp.zip",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-09-18T14:49:52.773208",
+    "description": "Download data by area of interest",
+    "format": "",
+    "hash": "",
+    "id": "311bf3d5-8cc4-4598-891c-0cc57204b623",
+    "last_modified": null,
+    "metadata_modified": "2026-09-18T14:49:52.723706",
+    "mimetype": null,
+    "mimetype_inner": null,
+    "name": "WFD_Surface_Water_Operational_Catchments_Cycle_4_Download",
+    "package_id": "2d1688dc-8474-4f38-af85-b72be06e1ffd",
+    "position": 5,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/explore/70e304bb-8fdb-4a98-af6f-62c7e6f38665?download=true",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-09-18T14:49:52.773209",
+    "description": "WFD surface water operational catchments cycle 4 - WMS",
+    "format": "",
+    "hash": "",
+    "id": "d46991cc-ba7f-4f7f-9a22-89bd89e52535",
+    "last_modified": null,
+    "metadata_modified": "2026-09-18T14:49:52.723747",
+    "mimetype": null,
+    "mimetype_inner": null,
+    "name": "WFD_Surface_Water_Operational_Catchments_Cycle_4_WMS",
+    "package_id": "2d1688dc-8474-4f38-af85-b72be06e1ffd",
+    "position": 6,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/spatialdata/wfd-surface-water-operational-catchments-cycle-4/wms",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-09-18T14:49:52.773210",
+    "description": "WFD surface water operational catchments cycle 4 - WFS",
+    "format": "",
+    "hash": "",
+    "id": "43fe1ea0-1804-442d-96f3-7a51b882edb9",
+    "last_modified": null,
+    "metadata_modified": "2026-09-18T14:49:52.723786",
+    "mimetype": null,
+    "mimetype_inner": null,
+    "name": "WFD_Surface_Water_Operational_Catchments_Cycle_4_WFS",
+    "package_id": "2d1688dc-8474-4f38-af85-b72be06e1ffd",
+    "position": 7,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/spatialdata/wfd-surface-water-operational-catchments-cycle-4/wfs",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-09-18T14:49:52.773211",
+    "description": "OGC API - Features service",
+    "format": "",
+    "hash": "",
+    "id": "4bf46f5d-74a2-4b8b-9ba6-7f1f206cbc8a",
+    "last_modified": null,
+    "metadata_modified": "2026-09-18T14:49:52.723825",
+    "mimetype": null,
+    "mimetype_inner": null,
+    "name": "OGC API - Features service",
+    "package_id": "2d1688dc-8474-4f38-af85-b72be06e1ffd",
+    "position": 8,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/spatialdata/wfd-surface-water-operational-catchments-cycle-4/ogc/features/v1",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-09-18T14:49:52.773211",
+    "description": "Explore the Environment Agency's Water Hub",
+    "format": "",
+    "hash": "",
+    "id": "0ea32a5c-9d7c-457a-806f-0c36f3e9c8ad",
+    "last_modified": null,
+    "metadata_modified": "2026-09-18T14:49:52.723864",
+    "mimetype": null,
+    "mimetype_inner": null,
+    "name": "Explore the Environment Agency's Water Hub",
+    "package_id": "2d1688dc-8474-4f38-af85-b72be06e1ffd",
+    "position": 9,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://engageenvironmentagency.uk.engagementhq.com/understanding-englands-water-environment",
+    "url_type": null
+   }
+  ],
+  "tags": [
+   {
+    "display_name": "Cycle 4",
+    "id": "e09b418e-b2c2-4965-82d7-617f82c6d224",
+    "name": "Cycle 4",
+    "state": "active",
+    "vocabulary_id": null
+   },
+   {
+    "display_name": "Hydrography",
+    "id": "a0e3af6e-dcf6-491b-8f22-867c0d62add6",
+    "name": "Hydrography",
+    "state": "active",
+    "vocabulary_id": null
+   },
+   {
+    "display_name": "Surface Water Operational Catchments",
+    "id": "5b323d68-bf5d-4986-a00b-239c3cd6d6fa",
+    "name": "Surface Water Operational Catchments",
+    "state": "active",
+    "vocabulary_id": null
+   },
+   {
+    "display_name": "WFD",
+    "id": "02f4dac3-3ff6-4d88-b62a-99ca259b0af6",
+    "name": "WFD",
+    "state": "active",
+    "vocabulary_id": null
+   },
+   {
+    "display_name": "environment",
+    "id": "aaa2ee64-885c-4ff1-b881-c097ee97eda8",
+    "name": "environment",
+    "state": "active",
+    "vocabulary_id": null
+   },
+   {
+    "display_name": "surface water management",
+    "id": "865d3cca-6b84-486d-b909-22bc03c2700e",
+    "name": "surface water management",
+    "state": "active",
+    "vocabulary_id": null
+   }
+  ],
+  "groups": [],
+  "relationships_as_subject": [],
+  "relationships_as_object": [],
+  "harvest": [
+   {
+    "key": "harvest_object_id",
+    "value": "100687a6-4e0b-4635-a305-3a0be83f5eca"
+   },
+   {
+    "key": "harvest_source_id",
+    "value": "552bd53a-8587-4019-9973-f93f1326f7cf"
+   },
+   {
+    "key": "harvest_source_title",
+    "value": "Environment Agency Data Sharing Platform"
+   }
+  ]
+ }
+}

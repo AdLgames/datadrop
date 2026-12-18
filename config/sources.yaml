@@ -85,3 +85,48 @@ sources:
     polite_delay_s: 1.0
     notes: >-
       Same licence and handling as ea_historic_landfill (checked 2026-12-18).
+
+  ea_spz:
+    name: Environment Agency - Source Protection Zones (Merged)
+    url: https://www.data.gov.uk/dataset/source-protection-zones-merged1
+    licence: Open Government Licence v3.0
+    attribution: Contains Environment Agency information © Environment Agency and/or database right
+    review_by: 2027-12-01
+    polite_delay_s: 1.0
+    notes: CKAN record source-protection-zones-merged1 (licence checked 2026-12-18).
+
+  ea_wfd_c4_river_catchments:
+    name: Environment Agency - WFD River Water Body Catchments Cycle 4 Classification 2025 (Full Resolution)
+    url: https://www.data.gov.uk/dataset/wfd-river-water-body-catchments-cycle-4-classification-2025-full-resolution
+    licence: Open Government Licence v3.0
+    attribution: Contains Environment Agency information © Environment Agency and/or database right
+    review_by: 2027-12-01
+    polite_delay_s: 1.0
+    notes: Same polygons as the Catchment Data Explorer downloads (checked 2026-12-18).
+
+  ea_wfd_c4_groundwater_bodies:
+    name: Environment Agency - WFD Groundwater Bodies Cycle 4 Classification 2025 (Full Resolution)
+    url: https://www.data.gov.uk/dataset/wfd-groundwater-bodies-cycle-4-classification-2025-full-resolution
+    licence: Open Government Licence v3.0
+    attribution: Contains Environment Agency information © Environment Agency and/or database right
+    review_by: 2027-12-01
+    polite_delay_s: 1.0
+
+  ea_wfd_c4_operational_catchments:
+    name: Environment Agency - WFD Surface Water Operational Catchments Cycle 4
+    url: https://www.data.gov.uk/dataset/wfd-surface-water-operational-catchments-cycle-4
+    licence: Open Government Licence v3.0
+    attribution: Contains Environment Agency information © Environment Agency and/or database right
+    review_by: 2027-12-01
+    polite_delay_s: 1.0
+
+  os_open_rivers:
+    name: Ordnance Survey - OS Open Rivers
+    url: https://api.os.uk/downloads/v1/products/OpenRivers
+    licence: Open Government Licence v3.0 (OS OpenData, https://os.uk/opendata/licence)
+    attribution: Contains OS data © Crown copyright and database right 2026
+    review_by: 2027-12-01
+    polite_delay_s: 1.0
+    notes: >-
+      OS Downloads API; GeoPackage with md5 published in the listing (checked 2026-12-18).
+      Attribution text from Doc/licence.txt in the download.

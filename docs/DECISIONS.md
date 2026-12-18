@@ -255,3 +255,112 @@ the cursor. A new file starts again. The resumed run carries forward `rows_seen`
 the checkpoint, so the snapshot drift check compares whole snapshots, not the tail
 end. Pilot: 3,922 historic + 336 authorised features. `pfas_features` is 17 MB
 including indexes. Both runs take about 12 s in total, most of it the download.
+
+## A3 receptor_zones (2026-12-18)
+
+### Sources (checked live 2026-12-18)
+| Layer | CKAN / product | Key | zone_type |
+|---|---|---|---|
+| `spz` | `source-protection-zones-merged1` (EA) | derived (below) | `spz1`–`spz4`, `spz1c`–`spz3c` |
+| `wfd_river` | `wfd-river-water-body-catchments-cycle-4-classification-2025-full-resolution` | `water_body_id` | `wfd_river` |
+| `wfd_gw` | `wfd-groundwater-bodies-cycle-4-classification-2025-full-resolution` | `water_body_id` | `wfd_gw` |
+| `op_catchment` | `wfd-surface-water-operational-catchments-cycle-4` | `opcat_id` | `op_catchment` |
+| `rivers` | OS Downloads API, product `OpenRivers`, GeoPackage | `id` | → `river_network` |
+
+- All five are OGL v3. The EA layers carry the EA attribution; OS Open Rivers carries
+  "Contains OS data © Crown copyright and database right 2026".
+- **WFD from the EA's CKAN files, not Catchment Data Explorer downloads.** The EA
+  publishes the same Cycle 4 (2025 classification) water bodies and operational
+  catchments as full-resolution GeoPackage ZIPs on data.gov.uk, with stable package
+  names. CDE offers per-catchment CSV/shape exports behind a UI, which is harder to
+  automate and gives no single file to hash.
+- OS Open Rivers: the OS Downloads API lists each format with an md5. The agent picks
+  the GeoPackage (52 MB ZIP, 121 MB `.gpkg`), streams it to disk, checks the md5 and
+  reads the `watercourse_link` layer in place through `/vsizip/`.
+
+### Aquifer designation is not open data (blocked)
+The spec lists EA Aquifer Designation (bedrock and superficial). It is BGS/EA data
+under the **BGS Digital Data Licence**, not OGL: it is free to view on MAGIC, but a
+download is charged (about £0.35/km² for commercial use) and non-commercial users
+have to apply to the EA. Both layers are in `config/receptors.yaml` with
+`enabled: false` and are never run. To add them later: get a licence, record it in
+`config/sources.yaml`, and flip `enabled`. SPZs (which are OGL) cover the main
+groundwater-protection question for the pilot in the meantime.
+
+### SPZ ids and c-zones
+- The merged SPZ layer has no id column, only `number` (`1`, `2`, `3`, `4`, `1c`,
+  `2c`, `3c`). The key is `"{zone_type}:" + sha256(original WKB)[:20]`. A redrawn
+  zone therefore appears as a new row, and the old one is pruned (below). That is
+  the right outcome for a snapshot.
+- Exact duplicate polygons (same zone type and geometry) collapse to one row.
+- `1c`/`2c`/`3c` are the EA's "subsurface activity" zones. They are kept as their own
+  zone types (`spz1c` etc.), not merged into 1–3.
+- 2 SPZ geometries in the GB file are invalid. `make_valid()` repairs them.
+
+### Snapshots are pruned (migration 002)
+Unlike landfills (where `status` and `last_seen_at` say a site is old), a receptor
+zone that disappears from the source no longer exists. `sql/002_receptor_tracking.sql`
+adds `first_seen_at`/`last_seen_at` to `receptor_zones`, and `source_id`, `flow_dir`,
+`form`, `content_hash`, `first_seen_at`/`last_seen_at` to `river_network`.
+- Every row in the current snapshot gets `last_seen_at = now()` (unchanged rows are
+  touched, not rewritten).
+- When the whole snapshot has loaded, rows of that source with `last_seen_at` older
+  than the snapshot's start are deleted, in the same transaction as the final
+  checkpoint.
+- **Safety:** pruning is skipped (and logged as `prune_skipped`) if the new snapshot
+  has under 70% of the previous one's rows. A broken or truncated file then cannot
+  wipe the table; the snapshot drift check will usually fire on the same run.
+- The spec's `sql/002_views.sql` analysis layer becomes `sql/003_views.sql`.
+
+### River network direction
+`river_network.from_node → to_node` is always downstream. OS Open Rivers publishes
+`flow_direction`. For `in opposite direction` links (1 in the pilot) the agent swaps
+`start_node`/`end_node` and reverses the line. The published value stays in
+`flow_dir`. The recursive upstream walk in the views can then follow `to_node =
+from_node` without special cases. `name` is `watercourse_name`, else the alternative
+(Welsh or Gaelic) name. `form` is `inlandRiver`, `lake`, `tidalRiver` or `canal`.
+
+### Simplification and originals
+- Polygons are simplified at **5 m** in EPSG:27700 (`preserve_topology=True`), then
+  `make_valid()` and keep polygon parts, as the spec asks. The tolerance is
+  `simplify_tolerance_m` in config.
+- The unsimplified originals in scope are written to R2 as GeoParquet
+  (`{layer}_{scope}_original.parquet`, zstd, rows sorted by key so the file is
+  byte-identical when nothing changed, which lets `archive_file` dedupe it). The raw
+  ZIPs are archived too (`receptor_gpkg`, `river_gpkg`).
+- The content hash uses the sha256 of the **original** geometry, so changing the
+  tolerance does not count as a source change. To apply a new tolerance, clear the
+  layer's `sync_state` and rows, or wait for the next source change.
+
+### Storage (pilot, 27 LADs)
+| Layer | Rows | Notes |
+|---|---|---|
+| spz | 937 | spz1 675, spz2 219, spz3 39, spz1c 1, spz2c 2, spz3c 1 |
+| wfd_river | 754 | 29 MB of geometry |
+| wfd_gw | 45 | |
+| op_catchment | 89 | 12 MB of geometry |
+| rivers | 17,512 | |
+
+`receptor_zones` is 50 MB and `river_network` 30 MB with indexes (local PostGIS; the
+whole pilot DB including landfills was 97 MB). A full run takes about 44 s; a rerun
+writes 0 rows.
+
+**5 m barely simplifies the WFD river catchments:** vertices fall only from 1.93 M to
+1.49 M (−23%). At 10 m they fall to 422 k (−78%) and at 20 m to 199 k. National
+coverage at 5 m would come close to Neon's 1 GB on its own. 5 m stays for the pilot
+(per spec); revisit before `RUN_SCOPE=national`, where 10–20 m is the likely choice
+(the R2 originals keep full detail either way).
+
+### Shared helpers moved to `_common`
+`clean_value`, `ckan_resource`, `os_download`, `md5_file`, `gpkg_path_in_zip`,
+`polygonal` and `load_snapshot` (batched snapshot load with cursor resume, rows_seen
+carried forward, optional guarded prune) now live in `_common`. `ea_landfills` was
+refactored to use them, with no change in behaviour (its tests are unchanged apart
+from the patch target).
+
+### Schedule
+Runs in `05 monthly bulk` after landfills (`needs: landfills`, but `if:
+!cancelled()` so a landfill failure does not block it). One AgentRun per layer
+(`receptor_zones:spz` … `receptor_zones:rivers`) sharing one 20-minute deadline;
+one layer failing does not stop the others, and the process exits with the worst
+code.

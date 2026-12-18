@@ -10,6 +10,8 @@ Contents
 - upserts                   upsert_rows()
 - HTTP                      Http (retries, Retry-After, polite delay, streaming download)
 - object store / archive    object_store(), archive_file()
+- bulk geodata              ckan_resource(), os_download(), gpkg_path_in_zip(), polygonal(),
+                            load_snapshot()
 - scope                     Scope
 - redaction                 redact_operator(), redact_personal()
 - GitHub issues             open_or_update_issue()
@@ -968,6 +970,193 @@ def archive_file(
         (key, source_id, kind, origin_url, sha256, nbytes),
     )
     return key, True
+
+
+# --------------------------------------------------------------------------- bulk geodata
+
+
+def clean_value(v: Any) -> Any:
+    """JSON-safe attribute value (dates -> ISO, whole floats -> int); None for nulls."""
+    import numpy as np
+    import pandas as pd
+
+    if v is None:
+        return None
+    if isinstance(v, float) and math.isnan(v):
+        return None
+    if v is pd.NaT:
+        return None
+    if isinstance(v, (pd.Timestamp, dt.datetime)):
+        return None if pd.isna(v) else v.date().isoformat()
+    if isinstance(v, dt.date):
+        return v.isoformat()
+    if isinstance(v, np.datetime64):
+        return None if np.isnat(v) else str(v.astype("datetime64[D]"))
+    if isinstance(v, (np.integer,)):
+        return int(v)
+    if isinstance(v, (float, np.floating)):
+        f = float(v)
+        return int(f) if f.is_integer() else f
+    if isinstance(v, str):
+        s = " ".join(v.split())
+        return s or None
+    return v
+
+
+def ckan_resource(http: Http, ckan_api: str, package: str, suffix: str) -> tuple[str, str]:
+    """(url, filename) of the resource ending in `suffix` on a CKAN record (package_show)."""
+    data = http.get_json(ckan_api, params={"id": package})
+    if not data.get("success"):
+        raise RuntimeError(f"CKAN package_show failed for {package}")
+    suffix = suffix.lower()
+    for res in data["result"]["resources"]:
+        name = (res.get("name") or "").strip()
+        url = (res.get("url") or "").strip()
+        if name.lower().endswith(suffix):
+            return url, name
+        if url.lower().endswith(suffix):
+            return url, Path(url.split("fileName=")[-1]).name
+    raise RuntimeError(f"no *{suffix} resource on CKAN record {package}")
+
+
+def os_download(http: Http, api: str, product: str, fmt: str) -> tuple[str, str, str | None]:
+    """(url, filename, md5) of an OS Downloads API product file in format `fmt`."""
+    files = http.get_json(f"{api.rstrip('/')}/products/{product}/downloads")
+    for f in files:
+        if f.get("format") == fmt and f.get("area", "GB") == "GB":
+            return f["url"], f["fileName"], f.get("md5")
+    raise RuntimeError(f"OS Downloads: no {fmt!r} file for {product}")
+
+
+def md5_file(path: str | os.PathLike[str], chunk: int = 1 << 20) -> str:
+    h = hashlib.md5(usedforsecurity=False)
+    with open(path, "rb") as fh:
+        while block := fh.read(chunk):
+            h.update(block)
+    return h.hexdigest()
+
+
+def gpkg_path_in_zip(zip_path: str | os.PathLike[str], member: str | None = None) -> str:
+    """GDAL path to the .gpkg inside a ZIP (read in place, never extracted)."""
+    import zipfile
+
+    zip_path = Path(zip_path)
+    with zipfile.ZipFile(zip_path) as zf:
+        names = [n for n in zf.namelist() if n.lower().endswith(".gpkg")]
+    if member is not None:
+        names = [n for n in names if n == member or n.endswith("/" + member)]
+    if len(names) != 1:
+        raise RuntimeError(f"expected one .gpkg in {zip_path.name}, found {names}")
+    return f"/vsizip/{zip_path}/{names[0]}"
+
+
+def polygonal(geom: Any) -> Any:
+    """make_valid() and keep only the polygon parts, as a MultiPolygon (or None)."""
+    import shapely
+    from shapely.geometry import MultiPolygon, Polygon
+
+    if geom is None or geom.is_empty:
+        return None
+    if not geom.is_valid:
+        geom = shapely.make_valid(geom)
+    parts: list[Any] = []
+    for g in getattr(geom, "geoms", [geom]):
+        if isinstance(g, Polygon):
+            parts.append(g)
+        elif isinstance(g, MultiPolygon):
+            parts.extend(g.geoms)
+        elif hasattr(g, "geoms"):  # nested collection
+            sub = polygonal(g)
+            if sub is not None:
+                parts.extend(sub.geoms)
+    parts = [p for p in parts if not p.is_empty and p.area > 0]
+    return MultiPolygon(parts) if parts else None
+
+
+def load_snapshot(
+    run: AgentRun,
+    rows: Sequence[Mapping[str, Any]],
+    *,
+    file_sha: str,
+    table: str,
+    key_col: str = "source_record_id",
+    key_cols: Sequence[str] = ("source_id", "source_record_id"),
+    batch_size: int = 500,
+    sql_exprs: Mapping[str, str] | None = None,
+    prune_where: tuple[str, Sequence[Any]] | None = None,
+    prune_min_ratio: float = 0.7,
+    extra: Mapping[str, Any] | None = None,
+) -> bool:
+    """Upsert a full snapshot in `key_col` order, resumably. Returns True if it completed.
+
+    Each batch commits with checkpoint (cursor = last key, extra.sha256 = file_sha). A
+    rerun on the same file resumes after the cursor and carries rows_seen forward, so a
+    snapshot drift check sees the whole snapshot. A different file starts again.
+
+    prune_where=(sql, params) deletes rows of this source that the completed snapshot
+    did not touch: "<sql> AND last_seen_at < <snapshot start>". It is skipped (and noted
+    in run.detail) when the snapshot is below prune_min_ratio of the previous one.
+    """
+    rows = sorted(rows, key=lambda r: r[key_col])
+    state = run.checkpoint.get()
+    prev = state["extra"] or {}
+    if state["cursor_val"] and prev.get("sha256") == file_sha and prev.get("snapshot_started"):
+        start_after = state["cursor_val"]
+        started = prev["snapshot_started"]
+        run.seen(int(prev.get("seen", 0)))
+        log.info("%s: resuming after %s", run.job_key, start_after)
+    else:
+        start_after = None
+        started = run.conn.execute("SELECT now()").fetchone()[0].isoformat()
+    todo = [r for r in rows if start_after is None or r[key_col] > start_after]
+    prev_count = (
+        prev.get("count") if prev.get("snapshot_started") is None else prev.get("prev_count")
+    )
+
+    for i in range(0, len(todo), batch_size):
+        if run.out_of_time():
+            return False
+        batch = todo[i : i + batch_size]
+        with run.tx() as cur:
+            written, _ = upsert_rows(cur, table, batch, key_cols=key_cols, sql_exprs=sql_exprs)
+            run.seen(len(batch))
+            run.written(written)
+            run.checkpoint.set(
+                cur,
+                str(batch[-1][key_col]),
+                extra={
+                    "sha256": file_sha,
+                    "seen": run.rows_seen,
+                    "snapshot_started": started,
+                    "prev_count": prev_count,
+                },
+            )
+
+    with run.tx() as cur:
+        if prune_where is not None:
+            if prev_count and run.rows_seen < prune_min_ratio * float(prev_count):
+                run.detail["prune_skipped"] = f"{run.rows_seen} rows vs {prev_count} last time"
+                log.warning("%s: prune skipped (%s)", run.job_key, run.detail["prune_skipped"])
+            else:
+                where, params = prune_where
+                cur.execute(
+                    sql.SQL("DELETE FROM {} WHERE ").format(sql.Identifier(table))
+                    + sql.SQL(where)
+                    + sql.SQL(" AND last_seen_at < %s::timestamptz"),
+                    [*params, started],
+                )
+                run.detail["pruned"] = cur.rowcount
+                if cur.rowcount:
+                    log.info("%s: pruned %d rows not in this snapshot", run.job_key, cur.rowcount)
+        run.checkpoint.set(
+            cur,
+            None,
+            last_date=dt.datetime.now(dt.UTC),
+            last_hash=file_sha,
+            extra={"sha256": file_sha, "count": len(rows), **(extra or {})},
+        )
+    run.complete()
+    return True
 
 
 # --------------------------------------------------------------------------- scope

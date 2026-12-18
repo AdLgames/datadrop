@@ -19,24 +19,18 @@ are never read; the site name is dropped when a named operator was redacted.
 from __future__ import annotations
 
 import argparse
-import datetime as dt
 import hashlib
 import logging
-import math
 import os
 import tempfile
 import time
-import zipfile
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-import numpy as np
-import pandas as pd
 import pyogrio
 import shapely
-from shapely.geometry import MultiPolygon, Polygon
-from shapely.geometry.base import BaseGeometry
+from shapely.geometry import MultiPolygon
 
 from agents._common import (
     DEFAULT_DEADLINE_MIN,
@@ -48,15 +42,20 @@ from agents._common import (
     Http,
     Scope,
     archive_file,
+    ckan_resource,
+    clean_value,
     content_hash,
     entrypoint,
+    gpkg_path_in_zip,
     load_config,
+    load_snapshot,
     object_store,
+    polygonal,
     redact_operator,
-    upsert_rows,
 )
 
 log = logging.getLogger("agents.ea_landfills")
+_clean = clean_value
 
 JOB_PREFIX = "ea_landfills"
 DRIFT = DriftPolicy("snapshot")
@@ -72,48 +71,10 @@ GEOM_EXPRS = {
 
 def resolve_download(http: Http, ckan_api: str, layer: dict[str, Any]) -> tuple[str, str]:
     """(url, filename) of the layer's GeoPackage ZIP from its CKAN record."""
-    data = http.get_json(ckan_api, params={"id": layer["ckan_package"]})
-    if not data.get("success"):
-        raise RuntimeError(f"CKAN package_show failed for {layer['ckan_package']}")
-    suffix = layer["resource_suffix"].lower()
-    for res in data["result"]["resources"]:
-        name = (res.get("name") or "").strip()
-        url = (res.get("url") or "").strip()
-        if name.lower().endswith(suffix) or url.lower().endswith(suffix):
-            return url, name if name.lower().endswith(suffix) else Path(url).name
-    raise RuntimeError(f"no *{suffix} resource on CKAN record {layer['ckan_package']}")
-
-
-def gpkg_path_in_zip(zip_path: Path) -> str:
-    """GDAL path to the single .gpkg inside the ZIP (read in place, never extracted)."""
-    with zipfile.ZipFile(zip_path) as zf:
-        names = [n for n in zf.namelist() if n.lower().endswith(".gpkg")]
-    if len(names) != 1:
-        raise RuntimeError(f"expected one .gpkg in {zip_path.name}, found {names}")
-    return f"/vsizip/{zip_path}/{names[0]}"
+    return ckan_resource(http, ckan_api, layer["ckan_package"], layer["resource_suffix"])
 
 
 # --------------------------------------------------------------------------- geometry
-
-
-def polygonal(geom: BaseGeometry | None) -> MultiPolygon | None:
-    """make_valid() and keep only the polygon parts, as a MultiPolygon."""
-    if geom is None or geom.is_empty:
-        return None
-    if not geom.is_valid:
-        geom = shapely.make_valid(geom)
-    parts: list[Polygon] = []
-    for g in getattr(geom, "geoms", [geom]):
-        if isinstance(g, Polygon):
-            parts.append(g)
-        elif isinstance(g, MultiPolygon):
-            parts.extend(g.geoms)
-        elif hasattr(g, "geoms"):  # nested collection
-            sub = polygonal(g)
-            if sub is not None:
-                parts.extend(sub.geoms)
-    parts = [p for p in parts if not p.is_empty and p.area > 0]
-    return MultiPolygon(parts) if parts else None
 
 
 def read_layer(path: str, bbox: tuple[float, float, float, float] | None):
@@ -124,31 +85,6 @@ def read_layer(path: str, bbox: tuple[float, float, float, float] | None):
 
 
 # --------------------------------------------------------------------------- transform
-
-
-def _clean(v: Any) -> Any:
-    """JSON-safe attribute value; None for nulls."""
-    if v is None:
-        return None
-    if isinstance(v, float) and math.isnan(v):
-        return None
-    if v is pd.NaT:
-        return None
-    if isinstance(v, (pd.Timestamp, dt.datetime)):
-        return None if pd.isna(v) else v.date().isoformat()
-    if isinstance(v, dt.date):
-        return v.isoformat()
-    if isinstance(v, np.datetime64):
-        return None if np.isnat(v) else str(v.astype("datetime64[D]"))
-    if isinstance(v, (np.integer,)):
-        return int(v)
-    if isinstance(v, (float, np.floating)):
-        f = float(v)
-        return int(f) if f.is_integer() else f
-    if isinstance(v, str):
-        s = " ".join(v.split())
-        return s or None
-    return v
 
 
 def transform(props: dict[str, Any], geom: MultiPolygon, layer: dict[str, Any]) -> dict[str, Any]:
@@ -244,11 +180,6 @@ def build_rows(gdf, layer: dict[str, Any]) -> list[dict[str, Any]]:
     return rows
 
 
-def batches(rows: list[dict[str, Any]], size: int) -> Iterable[list[dict[str, Any]]]:
-    for i in range(0, len(rows), size):
-        yield rows[i : i + size]
-
-
 # --------------------------------------------------------------------------- run
 
 
@@ -293,39 +224,15 @@ def run_layer(
         rows = build_rows(gdf, layer)
         log.info("%s: %d features in scope %s", name, len(rows), scope.name)
 
-        state = run.checkpoint.get()
-        extra = state["extra"] or {}
-        start_after = None
-        if state["cursor_val"] and extra.get("sha256") == sha:
-            start_after = state["cursor_val"]
-            run.seen(int(extra.get("seen", 0)))
-            log.info("%s: resuming after %s", name, start_after)
-        todo = [r for r in rows if start_after is None or r["source_record_id"] > start_after]
-
-        stopped = False
-        for batch in batches(todo, int(cfg.get("batch_size", 500))):
-            if run.out_of_time():
-                stopped = True
-                break
-            with run.tx() as cur:
-                written, _ = upsert_rows(cur, "pfas_features", batch, sql_exprs=GEOM_EXPRS)
-                run.seen(len(batch))
-                run.written(written)
-                run.checkpoint.set(
-                    cur,
-                    batch[-1]["source_record_id"],
-                    extra={"sha256": sha, "seen": run.rows_seen, "file": filename},
-                )
-        if not stopped:
-            with run.tx() as cur:
-                run.checkpoint.set(
-                    cur,
-                    None,
-                    last_date=dt.datetime.now(dt.UTC),
-                    last_hash=sha,
-                    extra={"sha256": sha, "count": len(rows), "file": filename, "url": url},
-                )
-            run.complete()
+        load_snapshot(
+            run,
+            rows,
+            file_sha=sha,
+            table="pfas_features",
+            batch_size=int(cfg.get("batch_size", 500)),
+            sql_exprs=GEOM_EXPRS,
+            extra={"file": filename, "url": url},
+        )
         run.detail.update({"file": filename, "sha256": sha, "in_scope": len(rows)})
     return run.exit_code
 

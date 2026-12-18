@@ -1,0 +1,476 @@
+{
+ "help": "https://ckan.publishing.service.gov.uk/api/3/action/help_show?name=package_show",
+ "success": true,
+ "result": {
+  "contact-email": "redacted@example.invalid",
+  "creator_user_id": "fe27eda4-4fcf-46e5-8818-5fdb2b0a52f9",
+  "id": "35a3fdb3-ba3c-41f1-93da-e1b9b56f091b",
+  "isopen": false,
+  "license_id": null,
+  "license_title": null,
+  "metadata_created": "2026-08-07T08:58:38.185607",
+  "metadata_modified": "2026-09-18T14:49:05.004686",
+  "name": "wfd-groundwater-bodies-cycle-4-classification-2025-full-resolution",
+  "notes": "This is a polygon dataset showing Water Framework Directive (WFD) Groundwater Bodies. It shows major groundwater bodies (aquifers).\n\nThis dataset provides attribution relating to the 2025 classification results, as well as other relevant information and data about each groundwater body.\n\nArticle 2, clause 2 of the WFD defines groundwater bodies as '…all water which is below the surface of the ground in the saturation zone and in direct contact with the ground or subsoil'.\n\nFor the purposes of reporting under the WFD, a groundwater body represents a distinct body of groundwater flow with a coherent flow unit including recharge and discharge areas with little flow across the boundaries. These reflect hydrogeological characteristics containing information on flow and stage properties, recharge and vulnerability to pollution. This has been undertaken through defining aquifers into different types and broken into catchment units at Catchment Abstraction Management Strategy (CAMS) scale.\n\nThe primary input dataset is '1:625K Classified Aquifer Geology' that has been constructed by the Environment Agency. This dataset has been digitised directly from the hard copy '1:250K Solid Geology Map', and classified according to aquifer type, and is therefore directly derived from the underlying BGS data. These classifications were verified by the British Geology Survey (BGS). The data has gone out for consultation at Area level, and in some instances 1:50K Solid Geology has been used to define localised boundaries. Ordnance Survey coastline data has been used when creating this dataset. The OS data used was from OS OpenMap - Local.\n\nThere is a layer file associated with this dataset. The layer file is called WFD_Groundwater_Bodies_Cycle_4_Classification_2025_Quantitative_Class.lyrx. The layer file displays the quantitative class for each groundwater body. Please note that there are limitations with the shapefile format of the data. The data applies to Cycle 4 of the WFD.\n\nSee the Environment Agency's Water Hub for more information (link below). Attribution statement: © Environment Agency copyright and/or database right 2026. All rights reserved. \nContains OS data © Crown copyright and database right 2026. \nContains British Geological Survey materials © UKRI 2026.",
+  "num_resources": 12,
+  "num_tags": 6,
+  "organization": {
+   "id": "11c51f05-a8bf-4f58-9b95-7ab55f9546d7",
+   "name": "environment-agency",
+   "title": "Environment Agency",
+   "type": "organization",
+   "description": "The Environment Agency (EA) protects and improves the environment and promotes sustainable development. It plays a central role in implementing the government's environmental strategy in England. The Environment Agency plays a lead role in managing flood risk and works to minimise the impact of flooding.\r\n\r\nEA is an executive non-departmental public body of the Department for Environment, Food & Rural Affairs\r\n\r\nhttps://www.gov.uk/government/organisations/environment-agency\r\n",
+   "image_url": "",
+   "created": "2012-06-27T14:51:35.391725",
+   "is_organization": true,
+   "approval_status": "pending",
+   "state": "active"
+  },
+  "owner_org": "11c51f05-a8bf-4f58-9b95-7ab55f9546d7",
+  "private": false,
+  "state": "active",
+  "temporal_coverage-from": [
+   "2026-01-01"
+  ],
+  "temporal_coverage-to": [
+   "2029-12-31"
+  ],
+  "title": "WFD Groundwater Bodies Cycle 4 Classification 2025 (Full Resolution)",
+  "type": "dataset",
+  "url": null,
+  "version": null,
+  "extras": [
+   {
+    "key": "UKLP",
+    "value": "True"
+   },
+   {
+    "key": "access_constraints",
+    "value": "[\"There are no public access constraints to this data. Use of this data is subject to the licence identified.\", \"There are no public access constraints to this data. Use of this data is subject to the licence identified.\"]"
+   },
+   {
+    "key": "bbox-east-long",
+    "value": "1.76370560966352"
+   },
+   {
+    "key": "bbox-north-lat",
+    "value": "55.8111151497005"
+   },
+   {
+    "key": "bbox-south-lat",
+    "value": "49.8647926358421"
+   },
+   {
+    "key": "bbox-west-long",
+    "value": "-6.41866722959945"
+   },
+   {
+    "key": "coupled-resource",
+    "value": "[]"
+   },
+   {
+    "key": "dataset-reference-date",
+    "value": "[{\"type\": \"creation\", \"value\": \"2026-07-15\"}, {\"type\": \"publication\", \"value\": \"2026-08-06\"}, {\"type\": \"revision\", \"value\": \"2026-07-15\"}]"
+   },
+   {
+    "key": "frequency-of-update",
+    "value": "asNeeded"
+   },
+   {
+    "key": "guid",
+    "value": "1808a7bd-409a-4d41-a0e6-024726c09ca0"
+   },
+   {
+    "key": "harvest_object_id",
+    "value": "78d1848c-daa5-4fa8-bedc-701b40789c13"
+   },
+   {
+    "key": "licence",
+    "value": "[\"Open Government Licence\"]"
+   },
+   {
+    "key": "metadata-date",
+    "value": "2026-09-16"
+   },
+   {
+    "key": "metadata-language",
+    "value": "eng"
+   },
+   {
+    "key": "progress",
+    "value": ""
+   },
+   {
+    "key": "provider",
+    "value": ""
+   },
+   {
+    "key": "resource-type",
+    "value": "dataset"
+   },
+   {
+    "key": "responsible-party",
+    "value": "Environment Agency (pointOfContact)"
+   },
+   {
+    "key": "spatial",
+    "value": "{\"type\": \"Polygon\", \"coordinates\": [[[1.76370560966352, 49.8647926358421], [-6.41866722959945, 49.8647926358421], [-6.41866722959945, 55.8111151497005], [1.76370560966352, 55.8111151497005], [1.76370560966352, 49.8647926358421]]]}"
+   },
+   {
+    "key": "spatial-data-service-type",
+    "value": ""
+   },
+   {
+    "key": "spatial-reference-system",
+    "value": "http://www.opengis.net/def/crs/EPSG/0/27700"
+   },
+   {
+    "key": "harvest_source_id",
+    "value": "552bd53a-8587-4019-9973-f93f1326f7cf"
+   },
+   {
+    "key": "harvest_source_title",
+    "value": "Environment Agency Data Sharing Platform"
+   }
+  ],
+  "resources": [
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-09-18T14:49:05.060210",
+    "description": "Notes on Attribution for Groundwater Datasets July 2026.docx download on Defra Data Services Platform",
+    "format": "DOCX",
+    "hash": "",
+    "id": "e9670abd-7360-4b0a-959a-bb8e7ebdc39f",
+    "last_modified": null,
+    "metadata_modified": "2026-09-18T14:49:05.009641",
+    "mimetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "mimetype_inner": null,
+    "name": "Notes on Attribution for Groundwater Datasets July 2026.docx",
+    "package_id": "35a3fdb3-ba3c-41f1-93da-e1b9b56f091b",
+    "position": 0,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/api/file/download?fileDataSetId=a030c49f-1418-4c44-a052-f1eaba7ff138&fileName=Notes on Attribution for Groundwater Datasets July 2026.docx",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-09-18T14:49:05.060212",
+    "description": "WFD_Groundwater_Bodies_Cycle_4_Classification_2025.csv download on Defra Data Services Platform",
+    "format": "CSV",
+    "hash": "",
+    "id": "4a70c75d-bd9d-4ebd-9510-aa97d27f1ef5",
+    "last_modified": null,
+    "metadata_modified": "2026-09-18T14:49:05.009724",
+    "mimetype": "text/csv",
+    "mimetype_inner": null,
+    "name": "WFD_Groundwater_Bodies_Cycle_4_Classification_2025.csv",
+    "package_id": "35a3fdb3-ba3c-41f1-93da-e1b9b56f091b",
+    "position": 1,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/api/file/download?fileDataSetId=a030c49f-1418-4c44-a052-f1eaba7ff138&fileName=WFD_Groundwater_Bodies_Cycle_4_Classification_2025.csv",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-09-18T14:49:05.060213",
+    "description": "WFD_Groundwater_Bodies_Cycle_4_Classification_2025_Full_Resolution.gdb.zip download on Defra Data Services Platform",
+    "format": "ZIP",
+    "hash": "",
+    "id": "7e736bef-b1dd-4b20-a141-b5f1909fc949",
+    "last_modified": null,
+    "metadata_modified": "2026-09-18T14:49:05.009780",
+    "mimetype": "application/zip",
+    "mimetype_inner": null,
+    "name": "WFD_Groundwater_Bodies_Cycle_4_Classification_2025_Full_Resolution.gdb.zip",
+    "package_id": "35a3fdb3-ba3c-41f1-93da-e1b9b56f091b",
+    "position": 2,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/api/file/download?fileDataSetId=a030c49f-1418-4c44-a052-f1eaba7ff138&fileName=WFD_Groundwater_Bodies_Cycle_4_Classification_2025_Full_Resolution.gdb.zip",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-09-18T14:49:05.060214",
+    "description": "WFD_Groundwater_Bodies_Cycle_4_Classification_2025_Full_Resolution.geojson.zip download on Defra Data Services Platform",
+    "format": "ZIP",
+    "hash": "",
+    "id": "f45607f5-79a3-4cd4-a079-19380b7a819a",
+    "last_modified": null,
+    "metadata_modified": "2026-09-18T14:49:05.009830",
+    "mimetype": "application/zip",
+    "mimetype_inner": null,
+    "name": "WFD_Groundwater_Bodies_Cycle_4_Classification_2025_Full_Resolution.geojson.zip",
+    "package_id": "35a3fdb3-ba3c-41f1-93da-e1b9b56f091b",
+    "position": 3,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/api/file/download?fileDataSetId=a030c49f-1418-4c44-a052-f1eaba7ff138&fileName=WFD_Groundwater_Bodies_Cycle_4_Classification_2025_Full_Resolution.geojson.zip",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-09-18T14:49:05.060215",
+    "description": "WFD_Groundwater_Bodies_Cycle_4_Classification_2025_Full_Resolution.gpkg.zip download on Defra Data Services Platform",
+    "format": "ZIP",
+    "hash": "",
+    "id": "23389792-2276-46a5-92a6-c6a3f80f9475",
+    "last_modified": null,
+    "metadata_modified": "2026-09-18T14:49:05.009873",
+    "mimetype": "application/zip",
+    "mimetype_inner": null,
+    "name": "WFD_Groundwater_Bodies_Cycle_4_Classification_2025_Full_Resolution.gpkg.zip",
+    "package_id": "35a3fdb3-ba3c-41f1-93da-e1b9b56f091b",
+    "position": 4,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/api/file/download?fileDataSetId=a030c49f-1418-4c44-a052-f1eaba7ff138&fileName=WFD_Groundwater_Bodies_Cycle_4_Classification_2025_Full_Resolution.gpkg.zip",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-09-18T14:49:05.060215",
+    "description": "WFD_Groundwater_Bodies_Cycle_4_Classification_2025_Full_Resolution.shp.zip download on Defra Data Services Platform",
+    "format": "ZIP",
+    "hash": "",
+    "id": "f8176c16-cfbc-4f3e-859d-705a393463ef",
+    "last_modified": null,
+    "metadata_modified": "2026-09-18T14:49:05.009917",
+    "mimetype": "application/zip",
+    "mimetype_inner": null,
+    "name": "WFD_Groundwater_Bodies_Cycle_4_Classification_2025_Full_Resolution.shp.zip",
+    "package_id": "35a3fdb3-ba3c-41f1-93da-e1b9b56f091b",
+    "position": 5,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/api/file/download?fileDataSetId=a030c49f-1418-4c44-a052-f1eaba7ff138&fileName=WFD_Groundwater_Bodies_Cycle_4_Classification_2025_Full_Resolution.shp.zip",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-09-18T14:49:05.060216",
+    "description": "WFD_Groundwater_Bodies_Cycle_4_Classification_2025_Quantitative_Class.lyrx download on Defra Data Services Platform",
+    "format": "",
+    "hash": "",
+    "id": "0bdcbe12-365f-499c-ad48-7d06ae4abff1",
+    "last_modified": null,
+    "metadata_modified": "2026-09-18T14:49:05.009959",
+    "mimetype": null,
+    "mimetype_inner": null,
+    "name": "WFD_Groundwater_Bodies_Cycle_4_Classification_2025_Quantitative_Class.lyrx",
+    "package_id": "35a3fdb3-ba3c-41f1-93da-e1b9b56f091b",
+    "position": 6,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/api/file/download?fileDataSetId=a030c49f-1418-4c44-a052-f1eaba7ff138&fileName=WFD_Groundwater_Bodies_Cycle_4_Classification_2025_Quantitative_Class.lyrx",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-09-18T14:49:05.060217",
+    "description": "Download data by area of interest",
+    "format": "",
+    "hash": "",
+    "id": "1fe994b3-a99a-4cf3-aa23-7d33024ecfe1",
+    "last_modified": null,
+    "metadata_modified": "2026-09-18T14:49:05.010003",
+    "mimetype": null,
+    "mimetype_inner": null,
+    "name": "WFD_Groundwater_Bodies_Cycle_4_Classification_2025_Download",
+    "package_id": "35a3fdb3-ba3c-41f1-93da-e1b9b56f091b",
+    "position": 7,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/explore/1808a7bd-409a-4d41-a0e6-024726c09ca0?download=true",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-09-18T14:49:05.060218",
+    "description": "WFD groundwater bodies cycle 4 classification 2025 - WMS",
+    "format": "",
+    "hash": "",
+    "id": "859826e3-835b-4c4b-84a6-686dacb004bf",
+    "last_modified": null,
+    "metadata_modified": "2026-09-18T14:49:05.010043",
+    "mimetype": null,
+    "mimetype_inner": null,
+    "name": "WFD_Groundwater_Bodies_Cycle_4_Classification_2025_WMS",
+    "package_id": "35a3fdb3-ba3c-41f1-93da-e1b9b56f091b",
+    "position": 8,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/spatialdata/wfd-groundwater-bodies-cycle-4-classification-2025/wms",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-09-18T14:49:05.060219",
+    "description": "WFD groundwater bodies cycle 4 classification 2025 - WFS",
+    "format": "",
+    "hash": "",
+    "id": "33be5906-85e1-4901-83e8-83ca93d8a7c9",
+    "last_modified": null,
+    "metadata_modified": "2026-09-18T14:49:05.010082",
+    "mimetype": null,
+    "mimetype_inner": null,
+    "name": "WFD_Groundwater_Bodies_Cycle_4_Classification_2025_WFS",
+    "package_id": "35a3fdb3-ba3c-41f1-93da-e1b9b56f091b",
+    "position": 9,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/spatialdata/wfd-groundwater-bodies-cycle-4-classification-2025/wfs",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-09-18T14:49:05.060220",
+    "description": "OGC API - Features service",
+    "format": "",
+    "hash": "",
+    "id": "7c773dc1-5eb9-4daa-ad30-0a4581e67951",
+    "last_modified": null,
+    "metadata_modified": "2026-09-18T14:49:05.010121",
+    "mimetype": null,
+    "mimetype_inner": null,
+    "name": "OGC API - Features service",
+    "package_id": "35a3fdb3-ba3c-41f1-93da-e1b9b56f091b",
+    "position": 10,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://environment.data.gov.uk/spatialdata/wfd-groundwater-bodies-cycle-4-classification-2025/ogc/features/v1",
+    "url_type": null
+   },
+   {
+    "cache_last_updated": null,
+    "cache_url": null,
+    "created": "2026-09-18T14:49:05.060221",
+    "description": "Explore the Environment Agency's Water Hub",
+    "format": "",
+    "hash": "",
+    "id": "f4e616b2-ec7d-4d35-b602-09b419ec77df",
+    "last_modified": null,
+    "metadata_modified": "2026-09-18T14:49:05.010160",
+    "mimetype": null,
+    "mimetype_inner": null,
+    "name": "Explore the Environment Agency's Water Hub",
+    "package_id": "35a3fdb3-ba3c-41f1-93da-e1b9b56f091b",
+    "position": 11,
+    "resource_locator_function": "",
+    "resource_locator_protocol": "http",
+    "resource_type": null,
+    "size": null,
+    "state": "active",
+    "url": "https://engageenvironmentagency.uk.engagementhq.com/understanding-englands-water-environment",
+    "url_type": null
+   }
+  ],
+  "tags": [
+   {
+    "display_name": "Cycle 4",
+    "id": "e09b418e-b2c2-4965-82d7-617f82c6d224",
+    "name": "Cycle 4",
+    "state": "active",
+    "vocabulary_id": null
+   },
+   {
+    "display_name": "Hydrography",
+    "id": "a0e3af6e-dcf6-491b-8f22-867c0d62add6",
+    "name": "Hydrography",
+    "state": "active",
+    "vocabulary_id": null
+   },
+   {
+    "display_name": "WFD",
+    "id": "02f4dac3-3ff6-4d88-b62a-99ca259b0af6",
+    "name": "WFD",
+    "state": "active",
+    "vocabulary_id": null
+   },
+   {
+    "display_name": "environment",
+    "id": "aaa2ee64-885c-4ff1-b881-c097ee97eda8",
+    "name": "environment",
+    "state": "active",
+    "vocabulary_id": null
+   },
+   {
+    "display_name": "groundwater bodies",
+    "id": "283140b7-177a-416c-8ed6-e74e61b39406",
+    "name": "groundwater bodies",
+    "state": "active",
+    "vocabulary_id": null
+   },
+   {
+    "display_name": "water management",
+    "id": "18f434c4-2330-4a20-8a3a-fa4075b8b866",
+    "name": "water management",
+    "state": "active",
+    "vocabulary_id": null
+   }
+  ],
+  "groups": [],
+  "relationships_as_subject": [],
+  "relationships_as_object": [],
+  "harvest": [
+   {
+    "key": "harvest_object_id",
+    "value": "78d1848c-daa5-4fa8-bedc-701b40789c13"
+   },
+   {
+    "key": "harvest_source_id",
+    "value": "552bd53a-8587-4019-9973-f93f1326f7cf"
+   },
+   {
+    "key": "harvest_source_title",
+    "value": "Environment Agency Data Sharing Platform"
+   }
+  ]
+ }
+}
