@@ -13,3 +13,5 @@ __pycache__/
 *.parquet
 *.part
 .local_r2/
+.neon
+node_modules/

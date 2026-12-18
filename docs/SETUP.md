@@ -4,25 +4,46 @@ Everything here is on free tiers. No data goes in git.
 
 ## 1. Neon (Postgres + PostGIS)
 
-1. Create a project (Postgres 17 to match CI) in an EU/UK region.
-2. In the SQL editor, as the owner:
+The project is already created and linked:
+**Plundr pfas** (`odd-tree-09576278`), org `org-still-moon-73878695`, branch
+`production`, region `aws-eu-west-2` (London), **Postgres 18** (PostGIS 3.6.4 is
+available). `neon.ts` declares the services (Postgres only). `.neon` and
+`.env.local` are local-only and gitignored.
 
-   ```sql
-   CREATE EXTENSION IF NOT EXISTS postgis;
-   CREATE ROLE ingest LOGIN PASSWORD '<generate>';
-   GRANT USAGE ON SCHEMA public TO ingest;
-   ALTER DEFAULT PRIVILEGES IN SCHEMA public
-     GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO ingest;
-   ALTER DEFAULT PRIVILEGES IN SCHEMA public
-     GRANT USAGE, SELECT ON SEQUENCES TO ingest;
+```bash
+npm i -g neon@latest
+neon deploy        # applies neon.ts, writes DATABASE_URL + DATABASE_URL_UNPOOLED to .env.local
+```
+
+Agents and `agents.migrate` load `.env.local` (then `.env`) at start-up, and never
+override variables that are already set, so GitHub secrets always win. They connect
+with the **direct** URL (`DATABASE_URL_UNPOOLED`, no `-pooler` in the host), falling back to
+`DATABASE_URL`. Migrations refuse a `-pooler` URL.
+
+### Least-privilege `ingest` role (once per branch)
+
+Following Neon's guidance, create it with SQL, not the Console: Console/API roles
+inherit `neon_superuser`.
+
+1. Run **00 setup** once (or `npm run migrate` from a machine that can reach port
+   5432), so the tables exist.
+2. In the Neon **SQL Editor**, as `neondb_owner`, run `sql/roles/ingest_role.sql`.
+3. From a terminal:
+
+   ```bash
+   neon roles reset-password ingest --branch production
    ```
 
-   Default privileges cover every table the owner creates later through
-   migrations, so `ingest` never needs `CREATE`.
+   then in the SQL Editor: `ALTER ROLE ingest LOGIN;`
+4. `neon connection-string production --role-name ingest` gives the direct URL
+   for the `DATABASE_URL` GitHub secret. Check that its host has no `-pooler`.
 
-3. Two connection strings, both with `?sslmode=require`:
-   - `MIGRATE_DATABASE_URL`: the owner role (used only by `00 setup`)
-   - `DATABASE_URL`: the `ingest` role (used by every agent)
+`ingest` can read and write rows. It can't create tables or truncate them, and it
+gets access to tables added by later migrations automatically (default privileges).
+
+Connection strings for the GitHub secrets (both direct, both `sslmode=require`):
+- `MIGRATE_DATABASE_URL`: `neondb_owner` (= `DATABASE_URL_UNPOOLED` in `.env.local`)
+- `DATABASE_URL`: the `ingest` role from step 4
 
 ## 2. Cloudflare R2
 
@@ -70,14 +91,15 @@ create issues (the workflows ask for `issues: write`).
 
 ```bash
 uv sync
-# a local PostGIS, e.g.:
-docker run -d --name pfas-pg -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgis/postgis:17-3.5
+# a local PostGIS matching Neon (Postgres 18 / PostGIS 3.6), e.g.:
+docker run -d --name pfas-pg -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgis/postgis:18-3.6
 export TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres
 uv run pytest
-uv run ruff check . && uv run ruff format --check .
+npm run build    # uv sync + ruff + compile
 
-# run an agent locally without R2:
-export DATABASE_URL=postgresql://postgres:postgres@localhost:5432/pfas LOCAL_OBJECT_STORE=.local_r2
+# run an agent locally without R2 (against Neon, .env.local is picked up automatically;
+# or point it at the local database instead):
+export DATABASE_URL_UNPOOLED=postgresql://postgres:postgres@localhost:5432/pfas LOCAL_OBJECT_STORE=.local_r2
 uv run python -m agents.migrate
 uv run python -m agents.la_boundaries
 ```

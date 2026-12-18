@@ -28,7 +28,7 @@ jobs:
     services:
       postgis:
         # keep the major version in step with the Neon project's Postgres version
-        image: postgis/postgis:17-3.5
+        image: postgis/postgis:18-3.6
         env:
           POSTGRES_PASSWORD: postgres
         ports: ["5432:5432"]
