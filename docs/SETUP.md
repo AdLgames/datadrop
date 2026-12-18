@@ -20,30 +20,31 @@ override variables that are already set, so GitHub secrets always win. They conn
 with the **direct** URL (`DATABASE_URL_UNPOOLED`, no `-pooler` in the host), falling back to
 `DATABASE_URL`. Migrations refuse a `-pooler` URL.
 
-### Least-privilege `ingest` role (once per branch)
+### GitHub: no connection strings to copy
 
-Following Neon's guidance, create it with SQL, not the Console: Console/API roles
-inherit `neon_superuser`.
+Neon's GitHub integration (Neon Console → Integrations → GitHub, connected to
+`AdLgames/datadrop`) adds the `NEON_API_KEY` secret and `NEON_PROJECT_ID`. With
+those, the workflows fetch **direct** connection strings from the Neon API on every
+run (`scripts/neon_url.sh`, masked in the logs):
 
-1. Run **00 setup** once (or `npm run migrate` from a machine that can reach port
-   5432), so the tables exist.
-2. In the Neon **SQL Editor**, as `neondb_owner`, run `sql/roles/ingest_role.sql`.
-3. From a terminal:
+- **00 setup** uses `neondb_owner` to apply migrations and `sql/roles/ingest_role.sql`,
+  sets the `ingest` password through Neon, and allows `ingest` to log in.
+- **Every agent run** uses the least-privilege `ingest` role.
 
-   ```bash
-   neon roles reset-password ingest --branch production
-   ```
+`MIGRATE_DATABASE_URL` / `DATABASE_URL` secrets are optional overrides. If you set
+`DATABASE_URL`, 00 setup stops resetting the `ingest` password. Set the repository
+variable `NEON_BRANCH` to target a branch other than `production`.
 
-   then in the SQL Editor: `ALTER ROLE ingest LOGIN;`
-4. `neon connection-string production --role-name ingest` gives the direct URL
-   for the `DATABASE_URL` GitHub secret. Check that its host has no `-pooler`.
+Until the R2 secrets exist, agent runs on GitHub set `ARCHIVE_MODE=skip`: data is
+loaded, but raw files aren't archived or recorded, so they're archived on the
+first run after R2 is configured.
 
-`ingest` can read and write rows. It can't create tables or truncate them, and it
-gets access to tables added by later migrations automatically (default privileges).
+### `ingest` role by hand (only if not using 00 setup)
 
-Connection strings for the GitHub secrets (both direct, both `sslmode=require`):
-- `MIGRATE_DATABASE_URL`: `neondb_owner` (= `DATABASE_URL_UNPOOLED` in `.env.local`)
-- `DATABASE_URL`: the `ingest` role from step 4
+Run `sql/roles/ingest_role.sql` in the Neon SQL Editor as `neondb_owner`, then
+`neon roles reset-password ingest --branch production`, then
+`ALTER ROLE ingest LOGIN;`. `ingest` can read and write rows. It can't create or
+truncate tables, and it gets later tables automatically through default privileges.
 
 ## 2. Cloudflare R2
 
@@ -65,8 +66,8 @@ Secrets (Settings → Secrets and variables → Actions):
 
 | Secret | Value |
 |---|---|
-| `DATABASE_URL` | ingest role, `sslmode=require` |
-| `MIGRATE_DATABASE_URL` | owner role, `sslmode=require` |
+| `NEON_API_KEY` | added by Neon's GitHub integration (also `NEON_PROJECT_ID`) |
+| `DATABASE_URL` / `MIGRATE_DATABASE_URL` | optional overrides; normally fetched from Neon |
 | `R2_ENDPOINT` | `https://<account_id>.r2.cloudflarestorage.com` |
 | `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` | bucket-scoped token |
 | `R2_BUCKET` | bucket name |
@@ -80,8 +81,9 @@ create issues (the workflows ask for `issues: write`).
 
 ## 5. First runs
 
-1. **Actions → 00 setup → Run workflow**: applies `sql/` and loads the pilot
-   LA polygons.
+1. **Actions → 00 setup → Run workflow**: applies `sql/`, sets up the `ingest`
+   role, and loads the pilot LA polygons. The workflows appear in the Actions tab
+   only once they are on the default branch (`main`).
 2. **Actions → 00 self-test**, mode `resume`: the first job stops at its 1-minute
    deadline after about 3 pages, and the second resumes and finishes.
 3. Same workflow, mode `fail`, then mode `drift`. Each should open (or comment on)

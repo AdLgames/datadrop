@@ -3,8 +3,6 @@ import pytest
 from agents._common import LocalStore, archive_file, content_hash, raw_key, upsert_rows
 from agents.migrate import migrate
 
-pytestmark = pytest.mark.db
-
 
 def _src(conn):
     conn.execute(
@@ -18,6 +16,7 @@ def _row(rid, name):
     return {**rec, "content_hash": content_hash(rec)}
 
 
+@pytest.mark.db
 def test_upsert_skips_unchanged_and_touches_last_seen(conn):
     _src(conn)
     rows = [_row("a", "A"), _row("b", "B")]
@@ -36,6 +35,7 @@ def test_upsert_skips_unchanged_and_touches_last_seen(conn):
     assert ids == 3
 
 
+@pytest.mark.db
 def test_upsert_with_geometry_expression(conn):
     _src(conn)
     row = _row("g", "G") | {"geom": "POINT(-1.08 53.96)"}
@@ -46,6 +46,7 @@ def test_upsert_with_geometry_expression(conn):
     )
 
 
+@pytest.mark.db
 def test_archive_dedupes_by_sha(conn, tmp_path):
     _src(conn)
     store = LocalStore(tmp_path / "r2")
@@ -72,5 +73,18 @@ def test_raw_key_format():
     )
 
 
+@pytest.mark.db
 def test_migrate_is_idempotent(conn):
     assert migrate(conn) == []
+
+
+def test_archive_skip_mode_records_nothing(monkeypatch, tmp_path):
+    from agents._common import object_store
+
+    monkeypatch.setenv("ARCHIVE_MODE", "skip")
+    monkeypatch.setenv("R2_ENDPOINT", "https://example.invalid")
+    store = object_store()
+    assert store is None
+    f = tmp_path / "x.bin"
+    f.write_bytes(b"x")
+    assert archive_file(None, store, source_id="s1", path=f) == (None, False)

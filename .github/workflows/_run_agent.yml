@@ -40,6 +40,12 @@ jobs:
       cancel-in-progress: false
     env:
       AGENT: ${{ inputs.agent }}
+      # Without a DATABASE_URL secret, the ingest role's direct URL is fetched from
+      # the Neon API with the NEON_API_KEY added by Neon's GitHub integration.
+      HAS_DB_SECRET: ${{ secrets.DATABASE_URL != '' }}
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID || secrets.NEON_PROJECT_ID }}
+      NEON_BRANCH: ${{ vars.NEON_BRANCH || 'production' }}
     steps:
       - name: Check inputs
         env:
@@ -57,10 +63,16 @@ jobs:
 
       - run: uv sync --frozen --no-dev
 
+      - name: Resolve Neon connection (ingest role)
+        if: env.HAS_DB_SECRET != 'true'
+        run: scripts/neon_url.sh ingest NEON_INGEST_URL
+
       - name: Run agent
         id: agent
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL || env.NEON_INGEST_URL }}
+          # until the R2 secrets exist, run without archiving raw files
+          ARCHIVE_MODE: ${{ secrets.R2_ENDPOINT == '' && 'skip' || 'r2' }}
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
