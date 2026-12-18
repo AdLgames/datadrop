@@ -48,11 +48,19 @@ truncate tables, and it gets later tables automatically through default privileg
 
 ## 2. Cloudflare R2
 
-1. Create a bucket, e.g. `uk-pfas-raw`.
-2. Create an API token with **Object Read & Write** scoped to that bucket only.
-3. Note the S3 endpoint `https://<account_id>.r2.cloudflarestorage.com`.
-4. Apply the lifecycle rule once, with a token allowed to edit bucket settings:
-   `uv run python scripts/r2_lifecycle.py --apply`, or add the same rules in the dashboard.
+Done on 2026-12-18 with the `cf` CLI, on the personal Cloudflare account:
+
+- Bucket **`uk-pfas-raw`**: location hint Western Europe (`weur`), Standard storage
+  (the free tier covers Standard only).
+- Lifecycle rules: Cloudflare's default (abort incomplete multipart uploads after 7
+  days) plus `expire-tmp-after-7-days` (delete `tmp/` objects after 7 days). Check
+  with `cf r2 buckets lifecycle get uk-pfas-raw`.
+- S3 endpoint: `https://<account_id>.r2.cloudflarestorage.com`.
+
+The agents' access key is an R2 API token limited to this bucket, created in the
+dashboard so the secret goes straight into GitHub: **R2 → Manage API tokens →
+Create Account API token → Object Read & Write → Apply to specific buckets only:
+`uk-pfas-raw`**.
 
 ## 3. healthchecks.io (optional but recommended)
 

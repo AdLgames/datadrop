@@ -135,3 +135,10 @@ the sha256 dedupe doesn't later stop the real upload.
 The first Actions run warned that Node 20 actions are deprecated. Checked each
 `action.yml`: `actions/checkout@v5` and `astral-sh/setup-uv@v7` run on node24
 (`setup-uv@v6` is still node20). `enable-cache` still exists in setup-uv v7.
+
+### R2 bucket
+`uk-pfas-raw` on the personal Cloudflare account, which already had R2 enabled
+(the other account visible to the login didn't). Location hint `weur`, close to the
+Neon project in `aws-eu-west-2`. Default jurisdiction, not `eu`: the UK isn't in the
+EU jurisdiction, and `eu` changes the S3 endpoint. Lifecycle rules were set with
+`cf r2 buckets lifecycle replace`, keeping Cloudflare's default multipart-abort rule.
