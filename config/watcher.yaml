@@ -1,0 +1,43 @@
+# A1 ea_daily_watcher (CLAUDE.md §6). Each watch reduces its source to a stable
+# fingerprint; a change opens one "🚨 New UK PFAS data detected" issue listing the
+# added items. Endpoints were checked live on 2026-12-18 (fixtures in tests/fixtures/).
+#
+#   kind      : ckan | govuk_search | html
+#   source_id : must exist in config/sources.yaml
+#   block_ok  : HTTP statuses that mean "we are blocked": recorded in sync_state and
+#               skipped without failing the run (html only)
+
+issue_title: "🚨 New UK PFAS data detected"
+issue_labels: [new-data]
+
+watches:
+  ckan:
+    kind: ckan
+    source_id: data_gov_uk
+    # data.gov.uk/api/action/* now redirects here (checked 2026-12-18)
+    url: https://ckan.publishing.service.gov.uk/api/action/package_search
+    params:
+      q: PFAS
+      sort: metadata_modified desc
+    rows: 100
+    dataset_url: https://www.data.gov.uk/dataset/{id}/{name}
+
+  govuk:
+    kind: govuk_search
+    source_id: govuk_search
+    url: https://www.gov.uk/api/search.json
+    params:
+      q: PFAS
+      order: -public_timestamp
+      fields: link,title,public_timestamp,format
+    count: 1000          # the API refuses count > 1500 with 422
+    base_url: https://www.gov.uk
+
+  ea_engagement:
+    kind: html
+    source_id: ea_engagement
+    url: https://engageenvironmentagency.uk.engagementhq.com/ea-role-with-pfas
+    # The main content is the element with this class; the page also carries a
+    # truncated copy (class "truncated-description") which is ignored.
+    content_class: full-description
+    block_ok: [401, 403, 429]

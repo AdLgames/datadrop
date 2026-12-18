@@ -1,0 +1,21 @@
+# A1: watch data.gov.uk, GOV.UK search and the EA PFAS engagement page for new
+# PFAS publications; open "🚨 New UK PFAS data detected" with the diff (CLAUDE.md §6).
+name: 01 daily watcher
+
+on:
+  schedule:
+    - cron: "11 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watcher:
+    uses: ./.github/workflows/_run_agent.yml
+    with:
+      agent: ea_daily_watcher
+      deadline_min: 5
+      timeout_min: 13
+    secrets: inherit

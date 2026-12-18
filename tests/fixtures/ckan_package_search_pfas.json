@@ -1,0 +1,1407 @@
+{
+ "help": "https://ckan.publishing.service.gov.uk/api/3/action/help_show?name=package_search",
+ "success": true,
+ "result": {
+  "count": 7,
+  "facets": {},
+  "results": [
+   {
+    "contact-email": "redacted@example.invalid",
+    "creator_user_id": "fe27eda4-4fcf-46e5-8818-5fdb2b0a52f9",
+    "id": "457674d4-f6f1-4731-ad69-f5b970f0bd0d",
+    "isopen": false,
+    "license_id": null,
+    "license_title": null,
+    "metadata_created": "2024-05-24T13:47:51.985301",
+    "metadata_modified": "2026-11-04T10:54:24.106186",
+    "name": "freshwater-fish-per-and-polyfluoroalkyl-substances-pfas-analysis-2022",
+    "notes": "Fish can be used to indicate the ecological status of a river. These data were produced from the same samples collected as part of the routine sampling and analysis undertaken by the Environment Agency as part of its “WFD Classification Status” in 2022 and these data may be considered in combination. Attribution statement: © Environment Agency copyright and/or database right 2023. All rights reserved. ",
+    "num_resources": 3,
+    "num_tags": 10,
+    "organization": {
+     "id": "11c51f05-a8bf-4f58-9b95-7ab55f9546d7",
+     "name": "environment-agency",
+     "title": "Environment Agency",
+     "type": "organization",
+     "description": "The Environment Agency (EA) protects and improves the environment and promotes sustainable development. It plays a central role in implementing the government's environmental strategy in England. The Environment Agency plays a lead role in managing flood risk and works to minimise the impact of flooding.\r\n\r\nEA is an executive non-departmental public body of the Department for Environment, Food & Rural Affairs\r\n\r\nhttps://www.gov.uk/government/organisations/environment-agency\r\n",
+     "image_url": "",
+     "created": "2012-06-27T14:51:35.391725",
+     "is_organization": true,
+     "approval_status": "pending",
+     "state": "active"
+    },
+    "owner_org": "11c51f05-a8bf-4f58-9b95-7ab55f9546d7",
+    "private": false,
+    "state": "active",
+    "temporal_coverage-from": [
+     "2022-09-22"
+    ],
+    "temporal_coverage-to": [
+     "2022-09-30"
+    ],
+    "title": "Freshwater Fish Per- and polyfluoroalkyl substances (PFAS) analysis 2022",
+    "type": "dataset",
+    "url": null,
+    "version": null,
+    "extras": [
+     {
+      "key": "UKLP",
+      "value": "True"
+     },
+     {
+      "key": "access_constraints",
+      "value": "[\"There are no public access constraints to this data. Use of this data is subject to the licence identified.\", \"There are no public access constraints to this data. Use of this data is subject to the licence identified.\"]"
+     },
+     {
+      "key": "bbox-east-long",
+      "value": "1.3"
+     },
+     {
+      "key": "bbox-north-lat",
+      "value": "53.5"
+     },
+     {
+      "key": "bbox-south-lat",
+      "value": "50"
+     },
+     {
+      "key": "bbox-west-long",
+      "value": "-2.6"
+     },
+     {
+      "key": "coupled-resource",
+      "value": "[]"
+     },
+     {
+      "key": "dataset-reference-date",
+      "value": "[{\"type\": \"creation\", \"value\": \"2022-10-22\"}, {\"type\": \"publication\", \"value\": \"2024-03-15\"}, {\"type\": \"revision\", \"value\": \"2025-11-04\"}]"
+     },
+     {
+      "key": "frequency-of-update",
+      "value": "notPlanned"
+     },
+     {
+      "key": "guid",
+      "value": "0aa80669-d4e8-4b79-8837-7f2d4bb7bf61"
+     },
+     {
+      "key": "harvest_object_id",
+      "value": "49b5b125-f213-4d28-b555-551d2b2a9707"
+     },
+     {
+      "key": "licence",
+      "value": "[\"Open Government Licence\"]"
+     },
+     {
+      "key": "metadata-date",
+      "value": "2026-11-02"
+     },
+     {
+      "key": "metadata-language",
+      "value": "eng"
+     },
+     {
+      "key": "progress",
+      "value": ""
+     },
+     {
+      "key": "provider",
+      "value": ""
+     },
+     {
+      "key": "resource-type",
+      "value": "dataset"
+     },
+     {
+      "key": "responsible-party",
+      "value": "Environment Agency (pointOfContact)"
+     },
+     {
+      "key": "spatial",
+      "value": "{\"type\": \"Polygon\", \"coordinates\": [[[1.3, 50], [-2.6, 50], [-2.6, 53.5], [1.3, 53.5], [1.3, 50]]]}"
+     },
+     {
+      "key": "spatial-data-service-type",
+      "value": ""
+     },
+     {
+      "key": "spatial-reference-system",
+      "value": "http://www.opengis.net/def/crs/EPSG/0/27700"
+     },
+     {
+      "key": "harvest_source_id",
+      "value": "552bd53a-8587-4019-9973-f93f1326f7cf"
+     },
+     {
+      "key": "harvest_source_title",
+      "value": "Environment Agency Data Sharing Platform"
+     }
+    ],
+    "resources": [
+     {
+      "cache_last_updated": null,
+      "cache_url": null,
+      "created": "2026-11-04T10:54:24.184306",
+      "description": "Freshwater fish PFAS analysis 2022 (updated).xlsx download on Defra Data Services Platform",
+      "format": "XLSX",
+      "hash": "",
+      "id": "a9594dbe-8e54-40b3-8e4e-e8e23d2fc7ae",
+      "last_modified": null,
+      "metadata_modified": "2026-11-04T10:54:24.114184",
+      "mimetype": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "mimetype_inner": null,
+      "name": "Freshwater fish PFAS analysis 2022 (updated).xlsx",
+      "package_id": "457674d4-f6f1-4731-ad69-f5b970f0bd0d",
+      "position": 0,
+      "resource_locator_function": "",
+      "resource_locator_protocol": "http",
+      "resource_type": null,
+      "size": null,
+      "state": "active",
+      "url": "https://environment.data.gov.uk/api/file/download?fileDataSetId=45c6286c-7612-453d-8af9-e490e8fe925a&fileName=Freshwater fish PFAS analysis 2022 (updated).xlsx",
+      "url_type": null
+     },
+     {
+      "cache_last_updated": null,
+      "cache_url": null,
+      "created": "2026-11-04T10:54:24.184309",
+      "description": "This dataset is a subset of \"WFD Classification Status Cycle 2\" and contains classification data for fish in rivers. Fish can be used to indicate the ecological status of a river. Metrics on river fish composition, abundance and prevalence are run through the FCS2 classification tool. The actual (observed) values for these metrics are compared with a predicted value (reflecting a river in pristine condition). The comparison of the observed to expected values is known as an Ecological Quality Ratio (EQR). EQRs are used to produce a fish classification (High, Good, Moderate, Poor, Bad) of the water body for Water Framework Directive (WFD) purposes.",
+      "format": "",
+      "hash": "",
+      "id": "ee5900f3-ef4f-4a64-b748-59f64b7b1b50",
+      "last_modified": null,
+      "metadata_modified": "2026-11-04T10:54:24.114306",
+      "mimetype": null,
+      "mimetype_inner": null,
+      "name": "WFD Cycle 2 River Fish Classification",
+      "package_id": "457674d4-f6f1-4731-ad69-f5b970f0bd0d",
+      "position": 1,
+      "resource_locator_function": "",
+      "resource_locator_protocol": "http",
+      "resource_type": null,
+      "size": null,
+      "state": "active",
+      "url": "https://environment.data.gov.uk/dataset/39a6e385-132d-4df2-9482-ef75261b70eb",
+      "url_type": null
+     },
+     {
+      "cache_last_updated": null,
+      "cache_url": null,
+      "created": "2026-11-04T10:54:24.184310",
+      "description": "The Water Quality Archive provides data on water quality measurements. Samples are taken at sampling points around England and can be from coastal or estuarine waters, rivers, lakes, ponds, canals or groundwaters. They are taken for a number of purposes including compliance assessment against discharge permits, investigation of pollution incidents or environmental monitoring. The archive provides data on measurements and samples dating from 2000.",
+      "format": "",
+      "hash": "",
+      "id": "4a7dc7ae-03a9-4693-8592-9fbd5a4ab01a",
+      "last_modified": null,
+      "metadata_modified": "2026-11-04T10:54:24.114367",
+      "mimetype": null,
+      "mimetype_inner": null,
+      "name": "Water Quality Explorer",
+      "package_id": "457674d4-f6f1-4731-ad69-f5b970f0bd0d",
+      "position": 2,
+      "resource_locator_function": "",
+      "resource_locator_protocol": "http",
+      "resource_type": null,
+      "size": null,
+      "state": "active",
+      "url": "https://environment.data.gov.uk/water-quality",
+      "url_type": null
+     }
+    ],
+    "tags": [
+     {
+      "display_name": "Biota",
+      "id": "7658ff03-4ccc-41c5-babf-ec073bce8e6e",
+      "name": "Biota",
+      "state": "active",
+      "vocabulary_id": null
+     },
+     {
+      "display_name": "Freshwater fish",
+      "id": "e352c798-41f6-42ed-8240-2557d3613230",
+      "name": "Freshwater fish",
+      "state": "active",
+      "vocabulary_id": null
+     },
+     {
+      "display_name": "PFAS",
+      "id": "00b8950d-ec1b-4a12-bdad-cb97bb82bfba",
+      "name": "PFAS",
+      "state": "active",
+      "vocabulary_id": null
+     },
+     {
+      "display_name": "biota",
+      "id": "fd223b7a-58e2-468c-9246-52df49abc606",
+      "name": "biota",
+      "state": "active",
+      "vocabulary_id": null
+     },
+     {
+      "display_name": "chemical",
+      "id": "e69a8841-d085-4d01-b7af-b6a65f9ab8a3",
+      "name": "chemical",
+      "state": "active",
+      "vocabulary_id": null
+     },
+     {
+      "display_name": "environment",
+      "id": "aaa2ee64-885c-4ff1-b881-c097ee97eda8",
+      "name": "environment",
+      "state": "active",
+      "vocabulary_id": null
+     },
+     {
+      "display_name": "fish",
+      "id": "e7b70413-b8de-43e3-a29c-72d05db44759",
+      "name": "fish",
+      "state": "active",
+      "vocabulary_id": null
+     },
+     {
+      "display_name": "inlandWaters",
+      "id": "cec0bb77-73e4-4884-a522-2dd31882fe82",
+      "name": "inlandWaters",
+      "state": "active",
+      "vocabulary_id": null
+     },
+     {
+      "display_name": "persistence",
+      "id": "32e399a7-eab3-493c-97b9-b4f165ff5407",
+      "name": "persistence",
+      "state": "active",
+      "vocabulary_id": null
+     },
+     {
+      "display_name": "research",
+      "id": "1c521710-f38a-4912-bc76-30cd97d73842",
+      "name": "research",
+      "state": "active",
+      "vocabulary_id": null
+     }
+    ],
+    "groups": [],
+    "relationships_as_subject": [],
+    "relationships_as_object": []
+   },
+   {
+    "contact-email": "redacted@example.invalid",
+    "creator_user_id": "fe27eda4-4fcf-46e5-8818-5fdb2b0a52f9",
+    "id": "d1a17fbb-4ca9-4f42-afec-7e6bea5e4a2b",
+    "isopen": false,
+    "license_id": null,
+    "license_title": null,
+    "metadata_created": "2025-06-09T14:19:42.539005",
+    "metadata_modified": "2026-10-09T06:09:48.366564",
+    "name": "contaminants-data-from-sediment-cores-collected-in-the-north-sea-between-2023-and-2024-and-2023",
+    "notes": "These sample data are from sediment cores collected using a NIOZ (Royal \nNetherlands Institute for Sea Research design) Box Corer during 3 surveys \nconducted by the Research Vessel (RV) Cefas Endeavour. Sample were analysed \nfor and data presented for Metals, Rare Earth Elements (REE), Organotins (OT), \nPolycyclic Aromatic Hydrocarbons (PAH), Polybrominated Diphenyl Ethers (PBDE – \nFlame Retardants), Polychlorinated Biphenyls Ethers (PCB – Industrial \nChemicals), Organochlorine Pesticides (OCP), and Per & Poly Fluoroalkyl \nSubstances (PFAS). Additional surface scrapes were taken from sediment grabs \nusing a Day Grab during the latter two surveys (CEND172023 & CEND092024).",
+    "num_resources": 1,
+    "num_tags": 0,
+    "organization": {
+     "id": "c756c8da-f176-4640-950e-9c00b9e404df",
+     "name": "marine-environmental-data-information-network",
+     "title": "Marine Environmental Data & Information Network",
+     "type": "organization",
+     "description": "MEDIN is a partnership of UK organisations committed to improving access to marine data. Our partners are both public and private sector.",
+     "image_url": "",
+     "created": "2012-06-27T14:54:56.935179",
+     "is_organization": true,
+     "approval_status": "pending",
+     "state": "active"
+    },
+    "owner_org": "c756c8da-f176-4640-950e-9c00b9e404df",
+    "private": false,
+    "state": "active",
+    "temporal_coverage-from": [
+     "2023-05-20"
+    ],
+    "temporal_coverage-to": [
+     "2024-06-09"
+    ],
+    "title": "Contaminants data from sediment cores collected in the North Sea between 2023 and 2024 and the Celtic Sea during 2023",
+    "type": "dataset",
+    "url": null,
+    "version": null,
+    "extras": [
+     {
+      "key": "UKLP",
+      "value": "True"
+     },
+     {
+      "key": "access_constraints",
+      "value": "[]"
+     },
+     {
+      "key": "bbox-east-long",
+      "value": "1.74086"
+     },
+     {
+      "key": "bbox-north-lat",
+      "value": "52.4595"
+     },
+     {
+      "key": "bbox-south-lat",
+      "value": "52.4581"
+     },
+     {
+      "key": "bbox-west-long",
+      "value": "1.73881"
+     },
+     {
+      "key": "coupled-resource",
+      "value": "[]"
+     },
+     {
+      "key": "dataset-reference-date",
+      "value": "[{\"type\": \"publication\", \"value\": \"2025-06-05\"}, {\"type\": \"revision\", \"value\": \"2026-10-08\"}, {\"type\": \"creation\", \"value\": \"2025-04-15\"}]"
+     },
+     {
+      "key": "frequency-of-update",
+      "value": "notPlanned"
+     },
+     {
+      "key": "guid",
+      "value": "CEFAS2b0df2fd-05d5-438a-8552-aba9e28b0111"
+     },
+     {
+      "key": "harvest_object_id",
+      "value": "17328f07-f0f3-4413-9f02-c5cb599affcf"
+     },
+     {
+      "key": "licence",
+      "value": "[]"
+     },
+     {
+      "key": "metadata-date",
+      "value": "2026-10-08T01:24:00"
+     },
+     {
+      "key": "metadata-language",
+      "value": "eng"
+     },
+     {
+      "key": "progress",
+      "value": ""
+     },
+     {
+      "key": "provider",
+      "value": "Department for Environment, Food and Rural Affairs (DEFRA)"
+     },
+     {
+      "key": "resource-type",
+      "value": "dataset"
+     },
+     {
+      "key": "responsible-party",
+      "value": "Centre for Environment, Fisheries and Aquaculture Science, Lowestoft Laboratory (CEFAS) (originator, custodian, distributor); Department for Environment, Food and Rural Affairs (DEFRA) (owner)"
+     },
+     {
+      "key": "spatial",
+      "value": "{\"type\": \"Polygon\", \"coordinates\": [[[1.74086, 52.4581], [1.73881, 52.4581], [1.73881, 52.4595], [1.74086, 52.4595], [1.74086, 52.4581]]]}"
+     },
+     {
+      "key": "spatial-data-service-type",
+      "value": ""
+     },
+     {
+      "key": "spatial-reference-system",
+      "value": ""
+     },
+     {
+      "key": "harvest_source_id",
+      "value": "885ee504-c712-4f8d-9034-1c230bcd88a6"
+     },
+     {
+      "key": "harvest_source_title",
+      "value": "Marine Environmental Data Information Network (MEDIN) WAF hosted by MARIS (Netherlands)"
+     }
+    ],
+    "resources": [
+     {
+      "cache_last_updated": null,
+      "cache_url": null,
+      "created": "2026-10-09T06:09:48.405967",
+      "description": "The Cefas Data Portal contains metadata records and data sets available to download and connect to in support of our commitment to open science.",
+      "format": "",
+      "hash": "",
+      "id": "dbc11246-be4b-494f-bae1-3edf03cecf1d",
+      "last_modified": null,
+      "metadata_modified": "2026-10-09T06:09:48.386715",
+      "mimetype": null,
+      "mimetype_inner": null,
+      "name": "Cefas Data Portal",
+      "package_id": "d1a17fbb-4ca9-4f42-afec-7e6bea5e4a2b",
+      "position": 0,
+      "resource_locator_function": "",
+      "resource_locator_protocol": "",
+      "resource_type": null,
+      "size": null,
+      "state": "active",
+      "url": "https://data.cefas.co.uk/view/22173",
+      "url_type": null
+     }
+    ],
+    "tags": [],
+    "groups": [],
+    "relationships_as_subject": [],
+    "relationships_as_object": []
+   },
+   {
+    "contact-email": "redacted@example.invalid",
+    "creator_user_id": "fe27eda4-4fcf-46e5-8818-5fdb2b0a52f9",
+    "id": "583e771f-1af6-4934-b8f0-28f1d1ddd48c",
+    "isopen": false,
+    "license_id": null,
+    "license_title": null,
+    "metadata_created": "2026-03-04T09:28:47.959187",
+    "metadata_modified": "2026-09-18T14:50:59.074187",
+    "name": "water-quality-explorer",
+    "notes": "The Water Quality Explorer provides access to the Environment Agency’s water quality data collected from tens of thousands of sampling points across England. The dataset covers all major water body types, including rivers, lakes, ponds, canals, groundwater, and coastal and estuarine waters, and includes over 72 million observations derived from over 5 million samples collected since the year 2000.  \n\nThese observations include both field measurements taken in situ at sampling locations and a wide range of laboratory‑analysed parameters assessed in the Environment Agency’s laboratories. Once samples have been analysed, the results are processed and verified before being added to the archive, meaning there is a short delay between a sample being taken and the corresponding data becoming available.  \n \nThe dataset spans a broad suite of determinand groups, including: Physical parameters (such as temperature, pH, conductivity, turbidity, and salinity in coastal or estuarine waters), nutrients and general water chemistry (including nitrate, ammoniacal nitrogen, and dissolved oxygen), metals (such as iron, zinc, copper, nickel, and lead), organic, inorganic and emerging contaminants (including hydrocarbons, pesticides, and PFAS), and sediment characteristics (including grain size fractions and related particle size metrics).  \n \nData disclaimer and limitations:\nThis dataset is updated within two working days of a new sample being added. A monthly refresh is also carried out, which may include updates or corrections supplied through routine quality assurance processes.\n\nThe information shown in the Water Quality Explorer mirrors the data contained within our archives. As quality assurance work is carried out, datasets may be updated, corrected or refined over time, so the data available through the Explorer may change.\n\nNot all datasets within the Water Quality Explorer are complete or used for regulatory purposes. Some records may have gaps due to sampling, operational or environmental factors.\n\nThe Explorer does not validate or interpret the underlying data; it simply provides access to the records supplied.\n Attribution statement: © Environment Agency copyright and/or database right 2025. All rights reserved. ",
+    "num_resources": 2,
+    "num_tags": 4,
+    "organization": {
+     "id": "11c51f05-a8bf-4f58-9b95-7ab55f9546d7",
+     "name": "environment-agency",
+     "title": "Environment Agency",
+     "type": "organization",
+     "description": "The Environment Agency (EA) protects and improves the environment and promotes sustainable development. It plays a central role in implementing the government's environmental strategy in England. The Environment Agency plays a lead role in managing flood risk and works to minimise the impact of flooding.\r\n\r\nEA is an executive non-departmental public body of the Department for Environment, Food & Rural Affairs\r\n\r\nhttps://www.gov.uk/government/organisations/environment-agency\r\n",
+     "image_url": "",
+     "created": "2012-06-27T14:51:35.391725",
+     "is_organization": true,
+     "approval_status": "pending",
+     "state": "active"
+    },
+    "owner_org": "11c51f05-a8bf-4f58-9b95-7ab55f9546d7",
+    "private": false,
+    "state": "active",
+    "temporal_coverage-from": [
+     "2000-01-01"
+    ],
+    "temporal_coverage-to": [
+     "2099-12-31"
+    ],
+    "title": "Water Quality Explorer",
+    "type": "dataset",
+    "url": null,
+    "version": null,
+    "extras": [
+     {
+      "key": "UKLP",
+      "value": "True"
+     },
+     {
+      "key": "access_constraints",
+      "value": "[\"There are no public access constraints to this data. Use of this data is subject to the licence identified.\", \"There are no public access constraints to this data. Use of this data is subject to the licence identified.\"]"
+     },
+     {
+      "key": "bbox-east-long",
+      "value": "2.072"
+     },
+     {
+      "key": "bbox-north-lat",
+      "value": "55.816"
+     },
+     {
+      "key": "bbox-south-lat",
+      "value": "49.943"
+     },
+     {
+      "key": "bbox-west-long",
+      "value": "-6.236"
+     },
+     {
+      "key": "coupled-resource",
+      "value": "[]"
+     },
+     {
+      "key": "dataset-reference-date",
+      "value": "[{\"type\": \"creation\", \"value\": \"2007-01-01\"}, {\"type\": \"revision\", \"value\": \"2026-04-08\"}]"
+     },
+     {
+      "key": "frequency-of-update",
+      "value": "continual"
+     },
+     {
+      "key": "guid",
+      "value": "8034d47a-ba8a-4978-aca0-bd5d6e870536"
+     },
+     {
+      "key": "harvest_object_id",
+      "value": "49962175-79fb-4405-84e8-aa0cac4096eb"
+     },
+     {
+      "key": "licence",
+      "value": "[\"Open Government Licence\"]"
+     },
+     {
+      "key": "metadata-date",
+      "value": "2026-09-16"
+     },
+     {
+      "key": "metadata-language",
+      "value": "eng"
+     },
+     {
+      "key": "progress",
+      "value": ""
+     },
+     {
+      "key": "provider",
+      "value": ""
+     },
+     {
+      "key": "resource-type",
+      "value": "dataset"
+     },
+     {
+      "key": "responsible-party",
+      "value": "Environment Agency (pointOfContact)"
+     },
+     {
+      "key": "spatial",
+      "value": "{\"type\": \"Polygon\", \"coordinates\": [[[2.072, 49.943], [-6.236, 49.943], [-6.236, 55.816], [2.072, 55.816], [2.072, 49.943]]]}"
+     },
+     {
+      "key": "spatial-data-service-type",
+      "value": ""
+     },
+     {
+      "key": "spatial-reference-system",
+      "value": "http://www.opengis.net/def/crs/EPSG/0/27700"
+     },
+     {
+      "key": "harvest_source_id",
+      "value": "552bd53a-8587-4019-9973-f93f1326f7cf"
+     },
+     {
+      "key": "harvest_source_title",
+      "value": "Environment Agency Data Sharing Platform"
+     }
+    ],
+    "resources": [
+     {
+      "cache_last_updated": null,
+      "cache_url": null,
+      "created": "2026-09-18T14:50:59.120057",
+      "description": "Water Quality Explorer map homepage",
+      "format": "",
+      "hash": "",
+      "id": "499ad426-0d85-4488-9cb3-9fddf4c70558",
+      "last_modified": null,
+      "metadata_modified": "2026-09-18T14:50:59.085491",
+      "mimetype": null,
+      "mimetype_inner": null,
+      "name": "Water Quality Explorer",
+      "package_id": "583e771f-1af6-4934-b8f0-28f1d1ddd48c",
+      "position": 0,
+      "resource_locator_function": "",
+      "resource_locator_protocol": "http",
+      "resource_type": null,
+      "size": null,
+      "state": "active",
+      "url": "https://environment.data.gov.uk/water-quality",
+      "url_type": null
+     },
+     {
+      "cache_last_updated": null,
+      "cache_url": null,
+      "created": "2026-09-18T14:50:59.120059",
+      "description": "Support and guidance pages",
+      "format": "",
+      "hash": "",
+      "id": "4593e055-b69c-43d0-b4d3-24fc694f6ae0",
+      "last_modified": null,
+      "metadata_modified": "2026-09-18T14:50:59.085567",
+      "mimetype": null,
+      "mimetype_inner": null,
+      "name": "Water Quality Explorer FAQ",
+      "package_id": "583e771f-1af6-4934-b8f0-28f1d1ddd48c",
+      "position": 1,
+      "resource_locator_function": "",
+      "resource_locator_protocol": "http",
+      "resource_type": null,
+      "size": null,
+      "state": "active",
+      "url": "https://environment.data.gov.uk/support/faqs/275879249",
+      "url_type": null
+     }
+    ],
+    "tags": [
+     {
+      "display_name": " water quality",
+      "id": "edb4aaec-379d-42f1-9f2f-5b8a55f7c446",
+      "name": " water quality",
+      "state": "active",
+      "vocabulary_id": null
+     },
+     {
+      "display_name": "environment",
+      "id": "aaa2ee64-885c-4ff1-b881-c097ee97eda8",
+      "name": "environment",
+      "state": "active",
+      "vocabulary_id": null
+     },
+     {
+      "display_name": "samples",
+      "id": "b52a99a0-a73b-434c-9d19-21b5cef5c83e",
+      "name": "samples",
+      "state": "active",
+      "vocabulary_id": null
+     },
+     {
+      "display_name": "water quality",
+      "id": "12a3d176-f1ae-4610-af45-52a451d17bd9",
+      "name": "water quality",
+      "state": "active",
+      "vocabulary_id": null
+     }
+    ],
+    "groups": [],
+    "relationships_as_subject": [],
+    "relationships_as_object": []
+   },
+   {
+    "contact-email": "redacted@example.invalid",
+    "creator_user_id": "fe27eda4-4fcf-46e5-8818-5fdb2b0a52f9",
+    "id": "b7756500-2068-4026-abfc-0213951a501a",
+    "isopen": false,
+    "license_id": null,
+    "license_title": null,
+    "metadata_created": "2024-04-05T13:55:50.223280",
+    "metadata_modified": "2026-09-18T14:47:49.323963",
+    "name": "saline-fish-tissue-per-and-polyfluoroalkyl-substances-pfas-analysis-2022",
+    "notes": "Per- and Polyfluorinated Substances (PFAS) analysis of fish can be used to indicate the ecological status of a river. These data were produced from samples collected by the Environment Agency  Attribution statement: © Environment Agency copyright and/or database right 2024. All rights reserved. ",
+    "num_resources": 1,
+    "num_tags": 9,
+    "organization": {
+     "id": "11c51f05-a8bf-4f58-9b95-7ab55f9546d7",
+     "name": "environment-agency",
+     "title": "Environment Agency",
+     "type": "organization",
+     "description": "The Environment Agency (EA) protects and improves the environment and promotes sustainable development. It plays a central role in implementing the government's environmental strategy in England. The Environment Agency plays a lead role in managing flood risk and works to minimise the impact of flooding.\r\n\r\nEA is an executive non-departmental public body of the Department for Environment, Food & Rural Affairs\r\n\r\nhttps://www.gov.uk/government/organisations/environment-agency\r\n",
+     "image_url": "",
+     "created": "2012-06-27T14:51:35.391725",
+     "is_organization": true,
+     "approval_status": "pending",
+     "state": "active"
+    },
+    "owner_org": "11c51f05-a8bf-4f58-9b95-7ab55f9546d7",
+    "private": false,
+    "state": "active",
+    "temporal_coverage-from": [
+     "2022-11-05"
+    ],
+    "temporal_coverage-to": [
+     "2022-12-07"
+    ],
+    "title": "Saline Fish Tissue Per- and polyfluoroalkyl substances (PFAS) analysis 2022",
+    "type": "dataset",
+    "url": null,
+    "version": null,
+    "extras": [
+     {
+      "key": "UKLP",
+      "value": "True"
+     },
+     {
+      "key": "access_constraints",
+      "value": "[\"There are no public access constraints to this data. Use of this data is subject to the licence identified.\", \"There are no public access constraints to this data. Use of this data is subject to the licence identified.\"]"
+     },
+     {
+      "key": "bbox-east-long",
+      "value": "-2.9"
+     },
+     {
+      "key": "bbox-north-lat",
+      "value": "54"
+     },
+     {
+      "key": "bbox-south-lat",
+      "value": "53.7"
+     },
+     {
+      "key": "bbox-west-long",
+      "value": "-3.5"
+     },
+     {
+      "key": "coupled-resource",
+      "value": "[]"
+     },
+     {
+      "key": "dataset-reference-date",
+      "value": "[{\"type\": \"creation\", \"value\": \"2024-04-03\"}, {\"type\": \"revision\", \"value\": \"2024-04-03\"}]"
+     },
+     {
+      "key": "frequency-of-update",
+      "value": "notPlanned"
+     },
+     {
+      "key": "guid",
+      "value": "b671b58c-f257-4e52-9451-2d73691e8e67"
+     },
+     {
+      "key": "harvest_object_id",
+      "value": "c0b0b10d-f59d-4f08-aa84-3c92ca0c3a0a"
+     },
+     {
+      "key": "licence",
+      "value": "[\"Open Government Licence\"]"
+     },
+     {
+      "key": "metadata-date",
+      "value": "2026-09-16"
+     },
+     {
+      "key": "metadata-language",
+      "value": "eng"
+     },
+     {
+      "key": "progress",
+      "value": ""
+     },
+     {
+      "key": "provider",
+      "value": ""
+     },
+     {
+      "key": "resource-type",
+      "value": "dataset"
+     },
+     {
+      "key": "responsible-party",
+      "value": "Environment Agency (pointOfContact)"
+     },
+     {
+      "key": "spatial",
+      "value": "{\"type\": \"Polygon\", \"coordinates\": [[[-2.9, 53.7], [-3.5, 53.7], [-3.5, 54], [-2.9, 54], [-2.9, 53.7]]]}"
+     },
+     {
+      "key": "spatial-data-service-type",
+      "value": ""
+     },
+     {
+      "key": "spatial-reference-system",
+      "value": "http://www.opengis.net/def/crs/EPSG/0/27700"
+     },
+     {
+      "key": "harvest_source_id",
+      "value": "552bd53a-8587-4019-9973-f93f1326f7cf"
+     },
+     {
+      "key": "harvest_source_title",
+      "value": "Environment Agency Data Sharing Platform"
+     }
+    ],
+    "resources": [
+     {
+      "cache_last_updated": null,
+      "cache_url": null,
+      "created": "2026-09-18T14:47:49.378340",
+      "description": "Saline Fish Tissue PFAS analysis 2022.xlsx download on Defra Data Services Platform",
+      "format": "XLSX",
+      "hash": "",
+      "id": "83024a20-4b2d-457e-ac70-e00c51322232",
+      "last_modified": null,
+      "metadata_modified": "2026-09-18T14:47:49.327712",
+      "mimetype": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "mimetype_inner": null,
+      "name": "Saline Fish Tissue PFAS analysis 2022.xlsx",
+      "package_id": "b7756500-2068-4026-abfc-0213951a501a",
+      "position": 0,
+      "resource_locator_function": "",
+      "resource_locator_protocol": "http",
+      "resource_type": null,
+      "size": null,
+      "state": "active",
+      "url": "https://environment.data.gov.uk/api/file/download?fileDataSetId=c73bc787-54e2-4776-9661-67a0ce8ef1d7&fileName=Saline Fish Tissue PFAS analysis 2022.xlsx",
+      "url_type": null
+     }
+    ],
+    "tags": [
+     {
+      "display_name": "PFAS",
+      "id": "00b8950d-ec1b-4a12-bdad-cb97bb82bfba",
+      "name": "PFAS",
+      "state": "active",
+      "vocabulary_id": null
+     },
+     {
+      "display_name": "Saline Fish",
+      "id": "39f575b5-9175-4291-a3c9-678fce454a4d",
+      "name": "Saline Fish",
+      "state": "active",
+      "vocabulary_id": null
+     },
+     {
+      "display_name": "biota",
+      "id": "fd223b7a-58e2-468c-9246-52df49abc606",
+      "name": "biota",
+      "state": "active",
+      "vocabulary_id": null
+     },
+     {
+      "display_name": "chemical",
+      "id": "e69a8841-d085-4d01-b7af-b6a65f9ab8a3",
+      "name": "chemical",
+      "state": "active",
+      "vocabulary_id": null
+     },
+     {
+      "display_name": "environment",
+      "id": "aaa2ee64-885c-4ff1-b881-c097ee97eda8",
+      "name": "environment",
+      "state": "active",
+      "vocabulary_id": null
+     },
+     {
+      "display_name": "fish",
+      "id": "e7b70413-b8de-43e3-a29c-72d05db44759",
+      "name": "fish",
+      "state": "active",
+      "vocabulary_id": null
+     },
+     {
+      "display_name": "monitoring",
+      "id": "ad6d585b-0e96-411a-89e8-13f62277d149",
+      "name": "monitoring",
+      "state": "active",
+      "vocabulary_id": null
+     },
+     {
+      "display_name": "persistence",
+      "id": "32e399a7-eab3-493c-97b9-b4f165ff5407",
+      "name": "persistence",
+      "state": "active",
+      "vocabulary_id": null
+     },
+     {
+      "display_name": "research",
+      "id": "1c521710-f38a-4912-bc76-30cd97d73842",
+      "name": "research",
+      "state": "active",
+      "vocabulary_id": null
+     }
+    ],
+    "groups": [],
+    "relationships_as_subject": [],
+    "relationships_as_object": []
+   },
+   {
+    "contact-email": "redacted@example.invalid",
+    "creator_user_id": "fe27eda4-4fcf-46e5-8818-5fdb2b0a52f9",
+    "id": "3e504f25-3082-4dc0-9ae0-2df51d69d3f3",
+    "isopen": false,
+    "license_id": null,
+    "license_title": null,
+    "metadata_created": "2024-05-24T13:47:54.255330",
+    "metadata_modified": "2026-09-18T14:47:48.257606",
+    "name": "saline-fish-per-and-polyfluoroalkyl-substances-pfas-analysis-2022",
+    "notes": "Per- and Polyfluorinated Substances (PFAS) analysis of fish can be used to indicate the ecological status of a river. These data were produced from the same samples collected as part of the routine sampling and analysis undertaken by the Environment Agency as part of its “WFD Classification Status” in 2022 and these data may be considered in combination.  Attribution statement: © Environment Agency copyright and/or database right 2023. All rights reserved. ",
+    "num_resources": 1,
+    "num_tags": 10,
+    "organization": {
+     "id": "11c51f05-a8bf-4f58-9b95-7ab55f9546d7",
+     "name": "environment-agency",
+     "title": "Environment Agency",
+     "type": "organization",
+     "description": "The Environment Agency (EA) protects and improves the environment and promotes sustainable development. It plays a central role in implementing the government's environmental strategy in England. The Environment Agency plays a lead role in managing flood risk and works to minimise the impact of flooding.\r\n\r\nEA is an executive non-departmental public body of the Department for Environment, Food & Rural Affairs\r\n\r\nhttps://www.gov.uk/government/organisations/environment-agency\r\n",
+     "image_url": "",
+     "created": "2012-06-27T14:51:35.391725",
+     "is_organization": true,
+     "approval_status": "pending",
+     "state": "active"
+    },
+    "owner_org": "11c51f05-a8bf-4f58-9b95-7ab55f9546d7",
+    "private": false,
+    "state": "active",
+    "temporal_coverage-from": [
+     "2022-09-16"
+    ],
+    "temporal_coverage-to": [
+     "2022-12-22"
+    ],
+    "title": "Saline Fish Per- and polyfluoroalkyl substances (PFAS) analysis 2022",
+    "type": "dataset",
+    "url": null,
+    "version": null,
+    "extras": [
+     {
+      "key": "UKLP",
+      "value": "True"
+     },
+     {
+      "key": "access_constraints",
+      "value": "[\"There are no public access constraints to this data. Use of this data is subject to the licence identified.\", \"There are no public access constraints to this data. Use of this data is subject to the licence identified.\"]"
+     },
+     {
+      "key": "bbox-east-long",
+      "value": "2.072"
+     },
+     {
+      "key": "bbox-north-lat",
+      "value": "55.816"
+     },
+     {
+      "key": "bbox-south-lat",
+      "value": "49.943"
+     },
+     {
+      "key": "bbox-west-long",
+      "value": "-6.236"
+     },
+     {
+      "key": "coupled-resource",
+      "value": "[]"
+     },
+     {
+      "key": "dataset-reference-date",
+      "value": "[{\"type\": \"creation\", \"value\": \"2024-04-03\"}, {\"type\": \"revision\", \"value\": \"2024-04-03\"}]"
+     },
+     {
+      "key": "frequency-of-update",
+      "value": "notPlanned"
+     },
+     {
+      "key": "guid",
+      "value": "8c6a35aa-c0b3-47d7-830f-f7862a722869"
+     },
+     {
+      "key": "harvest_object_id",
+      "value": "7b49bc49-d2a2-46f1-87b7-312a442346bf"
+     },
+     {
+      "key": "licence",
+      "value": "[\"Open Government Licence\"]"
+     },
+     {
+      "key": "metadata-date",
+      "value": "2026-09-16"
+     },
+     {
+      "key": "metadata-language",
+      "value": "eng"
+     },
+     {
+      "key": "progress",
+      "value": ""
+     },
+     {
+      "key": "provider",
+      "value": ""
+     },
+     {
+      "key": "resource-type",
+      "value": "dataset"
+     },
+     {
+      "key": "responsible-party",
+      "value": "Environment Agency (pointOfContact)"
+     },
+     {
+      "key": "spatial",
+      "value": "{\"type\": \"Polygon\", \"coordinates\": [[[2.072, 49.943], [-6.236, 49.943], [-6.236, 55.816], [2.072, 55.816], [2.072, 49.943]]]}"
+     },
+     {
+      "key": "spatial-data-service-type",
+      "value": ""
+     },
+     {
+      "key": "spatial-reference-system",
+      "value": "http://www.opengis.net/def/crs/EPSG/0/27700"
+     },
+     {
+      "key": "harvest_source_id",
+      "value": "552bd53a-8587-4019-9973-f93f1326f7cf"
+     },
+     {
+      "key": "harvest_source_title",
+      "value": "Environment Agency Data Sharing Platform"
+     }
+    ],
+    "resources": [
+     {
+      "cache_last_updated": null,
+      "cache_url": null,
+      "created": "2026-09-18T14:47:48.313321",
+      "description": "Saline Fish PFAS analysis 2022.xlsx download on Defra Data Services Platform",
+      "format": "XLSX",
+      "hash": "",
+      "id": "afdb300b-c714-4599-86a8-fa541dd8693c",
+      "last_modified": null,
+      "metadata_modified": "2026-09-18T14:47:48.261119",
+      "mimetype": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "mimetype_inner": null,
+      "name": "Saline Fish PFAS analysis 2022.xlsx",
+      "package_id": "3e504f25-3082-4dc0-9ae0-2df51d69d3f3",
+      "position": 0,
+      "resource_locator_function": "",
+      "resource_locator_protocol": "http",
+      "resource_type": null,
+      "size": null,
+      "state": "active",
+      "url": "https://environment.data.gov.uk/api/file/download?fileDataSetId=8de6c01a-381d-4c01-b0bc-6cfd84f8de1d&fileName=Saline Fish PFAS analysis 2022.xlsx",
+      "url_type": null
+     }
+    ],
+    "tags": [
+     {
+      "display_name": "Biota",
+      "id": "7658ff03-4ccc-41c5-babf-ec073bce8e6e",
+      "name": "Biota",
+      "state": "active",
+      "vocabulary_id": null
+     },
+     {
+      "display_name": "PFAS",
+      "id": "00b8950d-ec1b-4a12-bdad-cb97bb82bfba",
+      "name": "PFAS",
+      "state": "active",
+      "vocabulary_id": null
+     },
+     {
+      "display_name": "Saline Fish",
+      "id": "39f575b5-9175-4291-a3c9-678fce454a4d",
+      "name": "Saline Fish",
+      "state": "active",
+      "vocabulary_id": null
+     },
+     {
+      "display_name": "biota",
+      "id": "fd223b7a-58e2-468c-9246-52df49abc606",
+      "name": "biota",
+      "state": "active",
+      "vocabulary_id": null
+     },
+     {
+      "display_name": "chemical",
+      "id": "e69a8841-d085-4d01-b7af-b6a65f9ab8a3",
+      "name": "chemical",
+      "state": "active",
+      "vocabulary_id": null
+     },
+     {
+      "display_name": "environment",
+      "id": "aaa2ee64-885c-4ff1-b881-c097ee97eda8",
+      "name": "environment",
+      "state": "active",
+      "vocabulary_id": null
+     },
+     {
+      "display_name": "fish",
+      "id": "e7b70413-b8de-43e3-a29c-72d05db44759",
+      "name": "fish",
+      "state": "active",
+      "vocabulary_id": null
+     },
+     {
+      "display_name": "monitoring",
+      "id": "ad6d585b-0e96-411a-89e8-13f62277d149",
+      "name": "monitoring",
+      "state": "active",
+      "vocabulary_id": null
+     },
+     {
+      "display_name": "persistence",
+      "id": "32e399a7-eab3-493c-97b9-b4f165ff5407",
+      "name": "persistence",
+      "state": "active",
+      "vocabulary_id": null
+     },
+     {
+      "display_name": "research",
+      "id": "1c521710-f38a-4912-bc76-30cd97d73842",
+      "name": "research",
+      "state": "active",
+      "vocabulary_id": null
+     }
+    ],
+    "groups": [],
+    "relationships_as_subject": [],
+    "relationships_as_object": []
+   },
+   {
+    "contact-email": "redacted@example.invalid",
+    "creator_user_id": "fe27eda4-4fcf-46e5-8818-5fdb2b0a52f9",
+    "id": "49d931dc-0da1-4db6-900f-13e261f21e52",
+    "isopen": false,
+    "license_id": null,
+    "license_title": null,
+    "metadata_created": "2024-09-10T08:27:41.952639",
+    "metadata_modified": "2026-08-13T16:11:34.093859",
+    "name": "perfluoroalkyl-substances-pfas-concentration-data-estuarine-fish-samples-from-september-to-20202021",
+    "notes": "This is part 2 of a 2 part project to analyse PFAS (perfluoroalkyl substances) \nin estuarine samples in a collaboration with the Environment Agency. Part 1 \nwas a survey of levels of PFAS in sediments from 15 English estuaries \ncollected in 2020. Additional funding was obtained to survey levels of PFAS in \nflatfish samples (flounder, dab and plaice) from the same estuaries and the \noutput is a spreadsheet showing the concentrations of PFAS in these fish \nsamples.",
+    "num_resources": 1,
+    "num_tags": 0,
+    "organization": {
+     "id": "c756c8da-f176-4640-950e-9c00b9e404df",
+     "name": "marine-environmental-data-information-network",
+     "title": "Marine Environmental Data & Information Network",
+     "type": "organization",
+     "description": "MEDIN is a partnership of UK organisations committed to improving access to marine data. Our partners are both public and private sector.",
+     "image_url": "",
+     "created": "2012-06-27T14:54:56.935179",
+     "is_organization": true,
+     "approval_status": "pending",
+     "state": "active"
+    },
+    "owner_org": "c756c8da-f176-4640-950e-9c00b9e404df",
+    "private": false,
+    "state": "active",
+    "temporal_coverage-from": [
+     "2020-09-04"
+    ],
+    "temporal_coverage-to": [
+     "2020-11-07"
+    ],
+    "title": "Perfluoroalkyl substances (PFAS) concentration data, estuarine fish samples from September to November 2020",
+    "type": "dataset",
+    "url": null,
+    "version": null,
+    "extras": [
+     {
+      "key": "UKLP",
+      "value": "True"
+     },
+     {
+      "key": "access_constraints",
+      "value": "[]"
+     },
+     {
+      "key": "bbox-east-long",
+      "value": "1.74086"
+     },
+     {
+      "key": "bbox-north-lat",
+      "value": "52.4595"
+     },
+     {
+      "key": "bbox-south-lat",
+      "value": "52.4581"
+     },
+     {
+      "key": "bbox-west-long",
+      "value": "1.73881"
+     },
+     {
+      "key": "coupled-resource",
+      "value": "[]"
+     },
+     {
+      "key": "dataset-reference-date",
+      "value": "[{\"type\": \"publication\", \"value\": \"2022-08-02\"}, {\"type\": \"revision\", \"value\": \"2026-08-06\"}, {\"type\": \"creation\", \"value\": \"2022-05-25\"}]"
+     },
+     {
+      "key": "frequency-of-update",
+      "value": "notPlanned"
+     },
+     {
+      "key": "guid",
+      "value": "CEFASebecdd4d-38c9-4572-b060-19f3c7ba1f8b"
+     },
+     {
+      "key": "harvest_object_id",
+      "value": "68b21104-0e98-4ed1-b5e3-2f454498daba"
+     },
+     {
+      "key": "licence",
+      "value": "[]"
+     },
+     {
+      "key": "metadata-date",
+      "value": "2026-08-06T09:56:48"
+     },
+     {
+      "key": "metadata-language",
+      "value": "eng"
+     },
+     {
+      "key": "progress",
+      "value": ""
+     },
+     {
+      "key": "provider",
+      "value": "Department for Environment, Food and Rural Affairs (DEFRA)"
+     },
+     {
+      "key": "resource-type",
+      "value": "dataset"
+     },
+     {
+      "key": "responsible-party",
+      "value": "Centre for Environment, Fisheries and Aquaculture Science, Lowestoft Laboratory (CEFAS) (originator, custodian, distributor); Department for Environment, Food and Rural Affairs (DEFRA) (owner)"
+     },
+     {
+      "key": "spatial",
+      "value": "{\"type\": \"Polygon\", \"coordinates\": [[[1.74086, 52.4581], [1.73881, 52.4581], [1.73881, 52.4595], [1.74086, 52.4595], [1.74086, 52.4581]]]}"
+     },
+     {
+      "key": "spatial-data-service-type",
+      "value": ""
+     },
+     {
+      "key": "spatial-reference-system",
+      "value": ""
+     },
+     {
+      "key": "harvest_source_id",
+      "value": "885ee504-c712-4f8d-9034-1c230bcd88a6"
+     },
+     {
+      "key": "harvest_source_title",
+      "value": "Marine Environmental Data Information Network (MEDIN) WAF hosted by MARIS (Netherlands)"
+     }
+    ],
+    "resources": [
+     {
+      "cache_last_updated": null,
+      "cache_url": null,
+      "created": "2026-08-13T16:11:34.128556",
+      "description": "The Cefas Data Portal contains metadata records and data sets available to download and connect to in support of our commitment to open science. Data is available in the following formats: CSV.",
+      "format": "",
+      "hash": "",
+      "id": "a4eafc50-1386-4465-8811-8dc6a94954d8",
+      "last_modified": null,
+      "metadata_modified": "2026-08-13T16:11:34.110054",
+      "mimetype": null,
+      "mimetype_inner": null,
+      "name": "Cefas Data Portal",
+      "package_id": "49d931dc-0da1-4db6-900f-13e261f21e52",
+      "position": 0,
+      "resource_locator_function": "",
+      "resource_locator_protocol": "",
+      "resource_type": null,
+      "size": null,
+      "state": "active",
+      "url": "https://data.cefas.co.uk/view/21478",
+      "url_type": null
+     }
+    ],
+    "tags": [],
+    "groups": [],
+    "relationships_as_subject": [],
+    "relationships_as_object": []
+   },
+   {
+    "codelist": "",
+    "contact-email": "redacted@example.invalid",
+    "contact-name": "",
+    "contact-phone": "",
+    "creator_user_id": "fee15705-35c1-4af1-90d1-63414ffd76af",
+    "foi-email": "redacted@example.invalid",
+    "foi-name": "",
+    "foi-phone": "",
+    "foi-web": "",
+    "id": "405b5dd6-6d97-4200-a7f4-926e70ff2c1c",
+    "isopen": true,
+    "licence-custom": "",
+    "license_id": "cc-by",
+    "license_title": "Creative Commons Attribution",
+    "license_url": "http://www.opendefinition.org/licenses/cc-by",
+    "metadata_created": "2025-05-20T15:21:06.746772",
+    "metadata_modified": "2025-05-20T15:33:26.473240",
+    "name": "contaminants-monitoring-programme-for-wild-caught-fish-crustaceans-and-cephalopods",
+    "notes": "One hundred and fifty two samples of wild caught fish, crustaceans and cephalopods were purchased from fish markets across England and Wales and analysed for a number of chemical contaminants.",
+    "num_resources": 3,
+    "num_tags": 0,
+    "organization": {
+     "id": "d539c29b-2626-4e04-8b28-ef7eb54eb339",
+     "name": "food-standards-agency",
+     "title": "Food Standards Agency",
+     "type": "organization",
+     "description": "The Food Standards Agency (FSA) is responsible for food safety and food hygiene across the UK. It works with local authorities to enforce food safety regulations and its staff work in UK meat plants to check the standards are being met. The FSA also has responsibility for labelling policy in Scotland, Wales and Northern Ireland, and for nutrition policy in Scotland and Northern Ireland. Responsibility for nutrition policy in Wales lies with the Welsh Government.\r\n\r\nFSA is a non-ministerial department\r\n\r\nhttp://www.food.gov.uk/\r\n\r\n",
+     "image_url": "",
+     "created": "2012-06-27T14:49:14.824427",
+     "is_organization": true,
+     "approval_status": "pending",
+     "state": "active"
+    },
+    "owner_org": "d539c29b-2626-4e04-8b28-ef7eb54eb339",
+    "private": false,
+    "schema-vocabulary": "",
+    "state": "active",
+    "theme-primary": "environment",
+    "title": "Contaminants Monitoring Programme for Wild Caught Fish, Crustaceans and Cephalopods",
+    "type": "dataset",
+    "url": null,
+    "version": null,
+    "resources": [
+     {
+      "cache_last_updated": null,
+      "cache_url": null,
+      "created": "2025-05-20T15:24:45.417547",
+      "datafile-date": "2025-05-20",
+      "description": null,
+      "format": "CSV",
+      "hash": "",
+      "id": "66b7e87a-4d56-4657-9962-02a27d760f43",
+      "last_modified": null,
+      "metadata_modified": "2025-05-20T15:24:45.404362",
+      "mimetype": "text/csv",
+      "mimetype_inner": null,
+      "name": "Dioxins and dioxin-like polychlorinated biphenyls data",
+      "package_id": "405b5dd6-6d97-4200-a7f4-926e70ff2c1c",
+      "position": 0,
+      "resource-type": "data-link",
+      "resource_type": null,
+      "size": null,
+      "state": "active",
+      "url": "https://fsaopendata.blob.core.windows.net/opendatacatalog/Dioxinsanddioxin-likepolychlorinatedbiphenyls.csv",
+      "url_type": null
+     },
+     {
+      "cache_last_updated": null,
+      "cache_url": null,
+      "created": "2025-05-20T15:25:24.342369",
+      "datafile-date": "2025-05-20",
+      "description": null,
+      "format": "CSV",
+      "hash": "",
+      "id": "3a8385df-dcb7-4097-9b42-8dd3ad43109a",
+      "last_modified": null,
+      "metadata_modified": "2025-05-20T15:25:24.329132",
+      "mimetype": "text/csv",
+      "mimetype_inner": null,
+      "name": "Heavy metals (mercury lead, cadmium, total arsenic and inorganic arsenic) data",
+      "package_id": "405b5dd6-6d97-4200-a7f4-926e70ff2c1c",
+      "position": 1,
+      "resource-type": "data-link",
+      "resource_type": null,
+      "size": null,
+      "state": "active",
+      "url": "https://fsaopendata.blob.core.windows.net/opendatacatalog/Heavymetals(mercury,lead,cadmium,totalarsenicandinorganicarsenic).csv",
+      "url_type": null
+     },
+     {
+      "cache_last_updated": null,
+      "cache_url": null,
+      "created": "2025-05-20T15:27:12.589504",
+      "datafile-date": "2025-05-20",
+      "description": null,
+      "format": "CSV",
+      "hash": "",
+      "id": "04b30b27-b11d-4351-9507-8af585d31da8",
+      "last_modified": null,
+      "metadata_modified": "2025-05-20T15:27:12.576893",
+      "mimetype": "text/csv",
+      "mimetype_inner": null,
+      "name": "Per- and polyfluoroalkyl substances (PFAS) data",
+      "package_id": "405b5dd6-6d97-4200-a7f4-926e70ff2c1c",
+      "position": 2,
+      "resource-type": "data-link",
+      "resource_type": null,
+      "size": null,
+      "state": "active",
+      "url": "https://fsaopendata.blob.core.windows.net/opendatacatalog/Per-andpolyfluoroalkylsubstances(PFAS).csv",
+      "url_type": null
+     }
+    ],
+    "tags": [],
+    "groups": [],
+    "relationships_as_subject": [],
+    "relationships_as_object": []
+   }
+  ],
+  "sort": "metadata_modified desc",
+  "search_facets": {}
+ }
+}
