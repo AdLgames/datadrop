@@ -495,7 +495,22 @@ number dropped is recorded per window so the drift check stays exact.
   records `determinands_stale`. Added or removed codes are recorded in the run detail.
 - When the code set changes, the observation backfill restarts from `backfill_from`, so
   a newly matched determinand gets its history. Rows already loaded are skipped by hash.
-- The codelist refresh is 33 pages and, with the 429s, takes a few minutes once a month.
+- The codelist refresh is 33 pages and, with the 429s, takes a few minutes once a month
+  (7.5 minutes on the first GitHub run). The yaml snapshot carries `resolved_on` and
+  `resolved_rules` (a hash of the rules); while it is under 30 days old and made by the
+  current rules, a first run seeds the cache from it instead of walking the codelist.
+  A test fails if the rules change without the snapshot being regenerated.
+
+### First GitHub run failed: Neon closed the idle connection (2026-12-19)
+The first `03 weekly water` run spent 7.5 minutes on the rate-limited codelist with its
+DB connection idle; Neon suspended the compute and terminated the connection
+(`AdminShutdown`), so the next write failed, and so did recording the run row. Fixes in
+`_common.AgentRun`, for every agent:
+- before using a connection it owns that has been idle more than 2 minutes, it pings it
+  (`SELECT 1`) and reconnects if the server closed it, between transactions only;
+  `detail.reconnects` counts this;
+- if the connection is lost under a run, the run row is still written on a fresh one.
+A connection passed in by the caller (tests) is never replaced.
 
 ### Keys, values, time
 - `source_record_id` = the observation's own id, shortened from its URL to

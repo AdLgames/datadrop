@@ -193,3 +193,46 @@ def test_jsonb_adapt_in_checkpoint_extra(conn):
         run.checkpoint.set(cur, "c", extra={"a": [1, 2]})
     extra = conn.execute("SELECT extra FROM sync_state WHERE job_key='t:extra'").fetchone()[0]
     assert extra == {"a": [1, 2]}
+
+
+def _kill(db_url, pid):
+    with psycopg.connect(db_url, autocommit=True) as admin:
+        admin.execute("SELECT pg_terminate_backend(%s)", (pid,))
+
+
+def test_reconnects_after_server_closed_idle_connection(db_url, monkeypatch):
+    # Neon suspends an idle compute and terminates its connections (seen in A5's first
+    # run, during a long rate-limited HTTP phase)
+    monkeypatch.setenv("DATABASE_URL", db_url)
+    monkeypatch.setattr(_common, "IDLE_RECHECK_S", 0.0)
+    with AgentRun("t:revive") as run:
+        _kill(db_url, run.conn.info.backend_pid)
+        with run.tx() as cur:
+            run.checkpoint.set(cur, "after-reconnect")
+        run.complete()
+    with psycopg.connect(db_url) as check:
+        status, detail = check.execute(
+            "SELECT status, detail FROM ingestion_runs WHERE job_key='t:revive'"
+        ).fetchone()
+        cursor = check.execute(
+            "SELECT cursor_val FROM sync_state WHERE job_key='t:revive'"
+        ).fetchone()[0]
+    assert status == "ok" and detail["reconnects"] == 1 and cursor == "after-reconnect"
+
+
+def test_run_row_written_after_connection_lost_mid_run(db_url, monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", db_url)
+    with pytest.raises(psycopg.OperationalError), AgentRun("t:lost") as run:
+        _kill(db_url, run.conn.info.backend_pid)
+        run.conn.execute("SELECT 1")  # not idle long: the error reaches the agent
+    with psycopg.connect(db_url) as check:
+        status, detail = check.execute(
+            "SELECT status, detail FROM ingestion_runs WHERE job_key='t:lost'"
+        ).fetchone()
+    assert status == "error" and detail["reconnects"] == 1
+
+
+def test_borrowed_connection_is_never_replaced(conn, monkeypatch):
+    monkeypatch.setattr(_common, "IDLE_RECHECK_S", 0.0)
+    with AgentRun("t:borrowed", conn=conn) as run:
+        assert run.conn is conn

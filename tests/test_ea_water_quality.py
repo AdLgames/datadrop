@@ -252,6 +252,16 @@ class FakeApi:
         )
 
 
+# the DB tests exercise the live codelist path: without `resolved_on` the snapshot is
+# only a fallback, whatever today's date is
+NOSNAP = {k: v for k, v in RULES.items() if k not in ("resolved_on", "resolved_rules")}
+
+
+def _run(**kw):
+    kw.setdefault("rules", NOSNAP)
+    return wq.run(**kw)
+
+
 _LAST_RUN = (
     "SELECT status, detail FROM ingestion_runs WHERE job_key = 'ea_water_quality' "
     "ORDER BY run_id DESC LIMIT 1"
@@ -304,13 +314,13 @@ def test_backfill_twice_is_idempotent_and_scoped(conn, tmp_path):
     _load_scope(conn, tmp_path)
     with respx.mock, _http() as http:
         api, codelist = _mock()
-        assert wq.run(scope=SCOPE, http=http, conn=conn, today=TODAY, cfg=_cfg()) == 0
+        assert _run(scope=SCOPE, http=http, conn=conn, today=TODAY, cfg=_cfg()) == 0
         first = _samples(conn)
         assert set(first) == _in_scope_expected(conn) and first
         # second run: determinands cached, only the lookback period is read again
         n_codelist = codelist.call_count
         api.calls.clear()
-        assert wq.run(scope=SCOPE, http=http, conn=conn, today=TODAY, cfg=_cfg()) == 0
+        assert _run(scope=SCOPE, http=http, conn=conn, today=TODAY, cfg=_cfg()) == 0
         assert codelist.call_count == n_codelist
         assert {c[0] for c in api.calls} == {"2025-09-02"}  # today - 120 days
     assert _samples(conn) == first
@@ -341,12 +351,12 @@ def test_resume_after_deadline_pages_once_each(conn, tmp_path, clock):
     with respx.mock, _http() as http:
         _mock(api, side_effect=slow)
         cfg = _cfg(page_limit=1)
-        wq.run(scope=SCOPE, http=http, conn=conn, today=TODAY, cfg=cfg, deadline_min=1,
+        _run(scope=SCOPE, http=http, conn=conn, today=TODAY, cfg=cfg, deadline_min=1,
                clock=clock)  # fmt: skip
         status, detail = conn.execute(_LAST_RUN).fetchone()
         assert status == "partial" and "stopped_at" in detail
         part = _samples(conn)
-        assert wq.run(scope=SCOPE, http=http, conn=conn, today=TODAY, cfg=cfg) == 0
+        assert _run(scope=SCOPE, http=http, conn=conn, today=TODAY, cfg=cfg) == 0
     assert set(_samples(conn)) == _in_scope_expected(conn) and len(part) < len(_samples(conn))
     pages = [c for c in api.calls]
     assert len(pages) == len(set(pages)), "a page was fetched twice"
@@ -362,7 +372,7 @@ def test_codelist_down_falls_back_to_snapshot(conn, tmp_path):
     _load_scope(conn, tmp_path)
     with respx.mock, _http() as http:
         _mock(codelist_ok=False)
-        assert wq.run(scope=SCOPE, http=http, conn=conn, today=TODAY, cfg=_cfg()) == 0
+        assert _run(scope=SCOPE, http=http, conn=conn, today=TODAY, cfg=_cfg()) == 0
     detail = conn.execute(_LAST_RUN).fetchone()[1]
     assert "determinands_stale" in detail
     assert detail["determinands"] == len(RULES["resolved"])
@@ -374,13 +384,13 @@ def test_new_determinand_set_restarts_backfill(conn, tmp_path):
     _load_scope(conn, tmp_path)
     with respx.mock, _http() as http:
         api, _ = _mock()
-        wq.run(scope=SCOPE, http=http, conn=conn, today=TODAY, cfg=_cfg())
+        _run(scope=SCOPE, http=http, conn=conn, today=TODAY, cfg=_cfg())
         # rules change -> determinand cache is stale and the code set differs
-        rules = copy.deepcopy(RULES)
+        rules = copy.deepcopy(NOSNAP)
         rules["include_codes"] = {**rules["include_codes"], "2878": "test"}
         codelist = copy.deepcopy(CODELIST)
         api.calls.clear()
-        assert wq.run(scope=SCOPE, http=http, conn=conn, today=TODAY, cfg=_cfg(),
+        assert _run(scope=SCOPE, http=http, conn=conn, today=TODAY, cfg=_cfg(),
                       rules=rules) == 0  # fmt: skip
         assert min(c[0] for c in api.calls) == "2024-06-01"
         assert codelist  # unchanged fixtures
@@ -393,7 +403,7 @@ def test_source_total_mismatch_is_drift(conn, tmp_path):
     _load_scope(conn, tmp_path)
     with respx.mock, _http() as http:
         _mock(FakeApi(total_factor=3))
-        assert wq.run(scope=SCOPE, http=http, conn=conn, today=TODAY, cfg=_cfg()) == 2
+        assert _run(scope=SCOPE, http=http, conn=conn, today=TODAY, cfg=_cfg()) == 2
     status, detail = conn.execute(_LAST_RUN).fetchone()
     assert status == "drift_warn" and detail["drift"] == "incremental"
 
@@ -403,5 +413,34 @@ def test_no_new_rows_is_not_drift(conn, tmp_path):
     _load_scope(conn, tmp_path)
     with respx.mock, _http() as http:
         _mock(FakeApi(obs=[]))
-        assert wq.run(scope=SCOPE, http=http, conn=conn, today=TODAY, cfg=_cfg()) == 0
+        assert _run(scope=SCOPE, http=http, conn=conn, today=TODAY, cfg=_cfg()) == 0
     assert not _samples(conn)
+
+
+@pytest.mark.db
+@pytest.mark.parametrize(("age_days", "rules_match", "uses_snapshot"),
+                         [(3, True, True), (45, True, False), (3, False, False)])  # fmt: skip
+def test_first_run_starts_from_recent_snapshot(conn, tmp_path, age_days, rules_match,
+                                               uses_snapshot):  # fmt: skip
+    _load_scope(conn, tmp_path)
+    rules = copy.deepcopy(RULES)
+    rules["resolved_on"] = (dt.date.today() - dt.timedelta(days=age_days)).isoformat()
+    rules["resolved_rules"] = wq._rules_hash(rules) if rules_match else "0000"
+    with respx.mock, _http() as http:
+        _, codelist = _mock()
+        assert wq.run(scope=SCOPE, http=http, conn=conn, today=TODAY, cfg=_cfg(),
+                      rules=rules) == 0  # fmt: skip
+        assert (codelist.call_count == 0) is uses_snapshot
+        # the cache now holds the set: a second run needs no codelist either way
+        n = codelist.call_count
+        wq.run(scope=SCOPE, http=http, conn=conn, today=TODAY, cfg=_cfg(), rules=rules)
+        assert codelist.call_count == n
+    detail = conn.execute(_LAST_RUN.replace("DESC", "ASC")).fetchone()[1]
+    assert ("determinands_from" in detail) is uses_snapshot
+    assert set(_samples(conn)) == _in_scope_expected(conn)
+
+
+def test_snapshot_metadata_matches_rules():
+    assert RULES["resolved_rules"] == wq._rules_hash(RULES), (
+        "rules changed: re-run python -m agents.ea_water_quality --resolve-determinands"
+    )
