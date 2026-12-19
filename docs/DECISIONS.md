@@ -576,3 +576,114 @@ Live local run against the pilot (27 LADs), 2026-12-19:
   National coverage would be several times this; revisit (drop the biota or pre-2010
   rows, or move old years to R2 Parquet) before going national.
 - Weekly growth: roughly 300–400 rows (15–20k a year in the pilot), about 10 MB a year.
+
+## A6 ea_registers (2026-12-19)
+
+### API (checked live 2026-12-19; answers open questions 2 and 3)
+- EA Public Registers Online: OpenAPI 3.0.3 at
+  `https://environment.data.gov.uk/public-register/api-spec` (rendered at
+  `/view/api-reference`). No key. Registers: waste-operations, end-of-life-vehicles,
+  industrial-installations, water-discharges, radioactive-substance,
+  waste-carriers-brokers, waste-exemptions, water-discharge-exemptions,
+  scrap-metal-dealers, enforcement-action, flood-risk-exemptions.
+- Each register has a paged `/{register}/registration` (JSON/CSV/RDF, `_limit` ≤ 10,000,
+  `_offset`) **and a bulk download** `/downloads/{register}`: a ZIP with the whole
+  register for England as CSV plus a licence note. All are small (water discharges
+  9.4 MB, 117,731 rows; the rest under 1 MB) and download in about a second.
+- **Bulk download instead of paging** (the spec says paginated pulls with 0.5 s delays and
+  a cursor per register). One request per register gives a complete, consistent
+  snapshot; it is archived to R2 and loaded with `load_snapshot` (batch + checkpoint
+  together, resumable, prune of rows that left the register). The whole run takes about
+  70 seconds.
+- **Enforcement register (open question 3):** it exists: "Enforcement Action against
+  Corporate Entities", 7,696 court cases and enforcement notices 1998–2026 (offender,
+  address, date, legislation, action type, agency function). It is OGL. It has no
+  coordinates and no permit number.
+- **Document links (open question 2, the A10 gate):** only industrial installations have
+  them (`Document URL`, 1,798 in England, **374 in the pilot**), so the gate (≥ 20) passes.
+  They are gov.uk publication pages for permit decisions (e.g. "environmental permit
+  issued – EPR/…/V005"), whose PDFs (permit, variation notice, decision document) are
+  listed by the gov.uk content API (`/api/content/<path>` → `details.attachments`).
+  They are **not** compliance assessment reports (CARs); A10 should treat them as permit
+  documents. The URLs are kept in `attrs.document_url`, not in `raw_objects`: that table
+  needs an object key and sha256, which exist only once A10 downloads a file.
+
+### Registers loaded
+| register | source_id | pilot rows | location |
+|---|---|---|---|
+| industrial installations | ea_reg_installations | 1,001 | EA grid reference |
+| water discharges | ea_reg_water_discharges | 13,810 | EA grid reference |
+| waste operations | ea_reg_waste_operations | 1,630 | EA grid reference |
+| scrap metal dealers (sites) | ea_reg_scrap_metal | 212 | postcode (postcodes.io) |
+| enforcement actions | ea_reg_enforcement | 1,142 | postcode in the address |
+
+- **End-of-life vehicles is not loaded separately:** every one of its 1,504 permits is in
+  the waste-operations register (matched on the EPR permit reference), with a grid
+  reference there.
+- Not loaded (not PFAS-relevant or no site): radioactive substances, waste
+  carriers/brokers, waste exemptions, water discharge exemptions, flood risk exemptions.
+- Water discharges: domestic discharges (site type "Domestic activities"), septic tank
+  and trench-arch effluent, and land spreading (pesticides, sheep dip) are dropped
+  (34,084 rows in England). Revoked consents are kept with `status = 'revoked'`
+  (7,900 of the 13,810 in the pilot): a past discharge point is still a potential source.
+- `category = 'permit'`, `subcategory` per register, except enforcement:
+  `category = 'enforcement'`, `evidence_type = 'regulatory_action'` (a recorded
+  regulatory event, not a co-location). Status: active / revoked / closed / suspended /
+  expired from each register's own fields; enforcement rows are `recorded`.
+- Keys: the register's own number. A number on several rows (one water permit with
+  several outlets; a scrap licence on two sites) gets a suffix from a hash of the row's
+  location, so it stays stable between runs.
+
+### Licences
+The ZIP's licence note links the data.gov.uk record that holds the conditions:
+- Installations, waste operations: EA Conditional Licence with special conditions:
+  internal or personal use, one-year term (waste operations also: contains personal
+  data, the licensee is responsible under data protection law).
+- **Water discharges: "you must not publish the Information in any way"**, one-year
+  term, restricted because of personal data. Nothing from this register may appear in
+  any published output (the phase-2 viewer included) without the EA's written
+  permission. Recorded in `sources.notes`.
+- Scrap metal dealers, enforcement actions: OGL v3.
+- `review_by` 2027-12-01 for all; the weekly download restarts the one-year terms.
+
+### Personal data
+As in A2, plus:
+- Addresses and postcodes are never stored, for any register.
+- Holder names pass through `redact_operator()`; if any holder is redacted, the site name
+  is dropped and `attrs.holder_redacted = true`. Any kept site name with a postcode or a
+  personal pattern is dropped too.
+- Registers without a grid reference (scrap metal, enforcement) are located from the
+  holder's address, which for an individual may be their home. **Only corporate holders
+  are loaded from these** (scrap: the business name; enforcement: the offender). Scrap
+  "Collector" licences (mobile collectors, often a home address) are dropped.
+- The committed fixtures are small real subsets around York and Hull with every address
+  replaced by "REDACTED" (postcodes kept for the corporate postcode-located rows only),
+  and every non-corporate holder by "J Smith t/a Smith Farms" / "J Smith".
+
+### Geocoding: postcodes.io (interim)
+Scrap-metal and enforcement postcodes go to postcodes.io: bulk `POST /postcodes` (100 a
+call) for live postcodes, then `GET /terminated_postcodes/{pc}` one by one for retired
+ones, but only in postcode areas (the letters, e.g. `HU`) where a live postcode fell in
+scope; the area only decides what to look up, the scope polygon still decides what is
+kept. Enforcement goes back to 1998, so many postcodes are retired: 98 found that way, 929
+not found at all (dropped; counted in the run detail). Enforcement addresses may be an
+office rather than the site: `location_confidence = 'approx'`; scrap sites
+`'site_postcode'`. Only postcodes are sent. To be replaced by ONSPD once A8 loads it.
+
+### Confidence (placeholders)
+Per register in `config/registers.yaml`: if any rule matches, the highest matched rule
+wins, otherwise the register's base. Installations by EPR Schedule 1 section in the
+activity text (2.3 surface treatment of metals/plastics 0.8; 4.x chemicals 0.7; 6.4/6.5
+textiles, coatings 0.7; 5.2 landfill 0.7; 6.1 paper 0.6; other waste 0.5; metals 0.4;
+6.9 intensive farming 0.1), water discharges by site/effluent type (landfill leachate
+0.7, sewage treatment and trade effluent 0.5, storm overflows 0.4), waste operations by
+site type (landfill 0.7, hazardous 0.6, soils/sludge/compost 0.5). Matched tags go to
+`attrs.pfas_tags`. To be tuned when the analysis views exist.
+
+### Live local run (pilot, 27 LADs)
+17,795 rows in about 70 s (enforcement 48 s of it, mostly retired-postcode lookups). The
+second run writes 0. `pfas_features` grows by 13 MB.
+
+### Schedule
+`02 weekly EA core`, Mondays 02:17 UTC, deadline 20, timeout 28. One AgentRun per
+register (`ea_registers:<register>`), snapshot drift per register.

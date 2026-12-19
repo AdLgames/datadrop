@@ -1,0 +1,21 @@
+# A6: EA Public Registers (installations, water discharges, waste operations, scrap
+# metal sites, enforcement actions) as weekly snapshots (CLAUDE.md §6).
+name: 02 weekly EA core
+
+on:
+  schedule:
+    - cron: "17 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  registers:
+    uses: ./.github/workflows/_run_agent.yml
+    with:
+      agent: ea_registers
+      deadline_min: 20
+      timeout_min: 28
+    secrets: inherit

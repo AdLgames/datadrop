@@ -1,0 +1,184 @@
+# A6 ea_registers (CLAUDE.md §6). EA Public Registers Online, checked live 2026-12-19:
+# OpenAPI at {api}/api-spec. Every register is also offered as a bulk CSV in a ZIP at
+# {api}/downloads/{slug} (England, under 10 MB each), which is what the agent reads:
+# one weekly snapshot per register instead of paging /registration.
+#
+# Per register (one AgentRun each, job key "ea_registers:<name>"):
+#   id_field          : the register's key; duplicated keys get a location suffix
+#   holder_fields     : names that pass through redact_operator(); the first one kept is
+#                       pfas_features.operator. If any is redacted the site name is
+#                       dropped (a person's name is often in it), as in A2.
+#   corporate_field   : only rows whose value here is corporate are loaded (registers
+#                       located by postcode, where a person's home could be the address)
+#   location          : grid (easting/northing fields, the EA site point) or postcode
+#                       (geocoded with postcodes.io); addresses are never stored
+#   filters           : rows dropped when a field matches an `exclude` regex
+#   status            : fixed, or status_field + status_map, or revoked_field / expiry_field
+#   confidence        : weight for the analysis layer. If any `rules` pattern matches
+#                       the field(s), the highest matched rule wins (so a farm-only
+#                       installation scores low); `base` applies when none match.
+#                       Matched tags go to attrs.pfas_tags. Placeholders to be tuned
+#                       with the views (docs/DECISIONS.md).
+#   attrs             : copied as-is (empty values dropped)
+
+api: https://environment.data.gov.uk/public-register
+download_path: /downloads/{slug}
+geocoder: https://api.postcodes.io
+geocoder_source_id: postcodes_io
+batch_size: 500
+
+registers:
+  installations:
+    slug: industrial-installations
+    source_id: ea_reg_installations
+    category: permit
+    subcategory: industrial_installation
+    id_field: Permission Number
+    holder_fields: [Name]
+    name_field: null
+    location: grid
+    easting_field: Easting
+    northing_field: Northing
+    status: active
+    attrs:
+      activities: Activity Type Description
+      permitted_on: Permission Date
+      local_authority: Local Authority
+      document_url: Document URL
+    list_attrs: [activities]          # "|"-separated in the CSV
+    confidence:
+      base: 0.3
+      field: Activity Type Description
+      rules:                          # EPR Schedule 1 section numbers in the text
+        - {pattern: '(?<![\d.])2\.3 [AB]', confidence: 0.8, tag: metal_plastic_surface_treatment}
+        - {pattern: '(?<![\d.])4\.\d [AB]', confidence: 0.7, tag: chemicals}
+        - {pattern: '(?<![\d.])6\.[45] [AB]|textile|dyeing|tanning', confidence: 0.7, tag: textiles_coatings}
+        - {pattern: '(?<![\d.])5\.2 [AB]|landfill', confidence: 0.7, tag: landfill}
+        - {pattern: '(?<![\d.])6\.1 [AB]', confidence: 0.6, tag: paper}
+        - {pattern: '(?<![\d.])5\.[13456] [AB]', confidence: 0.5, tag: waste_treatment}
+        - {pattern: '(?<![\d.])2\.[12] [AB]', confidence: 0.4, tag: metals}
+        - {pattern: '(?<![\d.])3\.3 [AB]', confidence: 0.4, tag: glass_fibre}
+        - {pattern: '(?<![\d.])6\.9 [AB]', confidence: 0.1, tag: intensive_farming}
+
+  water_discharges:
+    slug: water-discharges
+    source_id: ea_reg_water_discharges
+    category: permit
+    subcategory: water_discharge
+    id_field: Permit Number
+    holder_fields: [Permit Holder Name]
+    name_field: Site Name
+    location: grid
+    easting_field: Easting
+    northing_field: Northing
+    revoked_field: Revocation Date
+    filters:
+      exclude:
+        Site Type: '^Domestic activities$'
+        Effluent Type: '^Sewage - (Septic Tank|Trench Arch)|^Land Spreading'
+    attrs:
+      site_type: Site Type
+      effluent_type: Effluent Type
+      start_date: Start Date
+      revoked_on: Revocation Date
+      local_authority: Local Authority
+    confidence:
+      base: 0.2
+      field: [Site Type, Effluent Type]
+      rules:
+        - {pattern: 'Landfill Leachate', confidence: 0.7, tag: landfill_leachate}
+        - {pattern: 'Manufacture of (chemicals|textiles|leather|paper|rubber|plastic)', confidence: 0.7, tag: industrial_trade}
+        - {pattern: 'WwTW|Sewage Treatment Works|Secondary Treated|Tertiary Treated|water company', confidence: 0.5, tag: sewage_treatment}
+        - {pattern: '^Trade - (Process|Site Drainage|Other)|Sewage & Trade', confidence: 0.5, tag: trade_effluent}
+        - {pattern: 'Combined Sewer Overflow|Storm', confidence: 0.4, tag: storm_overflow}
+        - {pattern: 'Air transport|Fire service', confidence: 0.6, tag: airport_fire}
+
+  waste_operations:
+    slug: waste-operations
+    source_id: ea_reg_waste_operations
+    category: permit
+    subcategory: waste_operation
+    id_field: Permit Number
+    holder_fields: [Licence Holder Name, Trading Name]
+    name_field: Site Name
+    location: grid
+    easting_field: Easting
+    northing_field: Northing
+    status_field: Status
+    status_map:
+      Effective: active
+      Closure & Aftercare: closed
+      Partially Suspended: active
+      Partially Revoked: active
+      Part Surrendered: active
+      Fully Suspended: suspended
+      Revoked: revoked
+      Surrendered: closed
+    attrs:
+      site_type: Site Type
+      licence_status: Status
+      wml_number: Waste Management Licence No.
+      issued_on: Issued Date
+      effective_on: Date Effective
+      surrendered_on: Surrendered Date
+      revoked_on: Revoked Date
+      local_authority: Local Authority
+    confidence:
+      base: 0.3
+      field: Site Type
+      rules:
+        - {pattern: 'Landfill', confidence: 0.7, tag: landfill}
+        - {pattern: 'Hazardous|Chemical Treatment|Physico', confidence: 0.6, tag: hazardous_waste}
+        - {pattern: 'Contaminated|Soils|Sludge|Composting|Land Spreading|Biowaste|Anaerobic', confidence: 0.5, tag: soils_sludge_compost}
+        - {pattern: 'Metal Recycling|End of Life Vehicles|vehicle dismantler|WEEE|Shredder', confidence: 0.4, tag: metal_vehicle_recycling}
+        - {pattern: 'Incinerat|Fire', confidence: 0.5, tag: incineration}
+
+  scrap_metal:
+    slug: scrap-metal-dealers
+    source_id: ea_reg_scrap_metal
+    category: permit
+    subcategory: scrap_metal_site
+    id_field: Licence Number
+    holder_fields: [Business Name]
+    corporate_field: Business Name
+    name_field: null
+    location: postcode
+    postcode_field: Business Postcode
+    location_confidence: site_postcode
+    expiry_field: Expiry Date
+    filters:
+      exclude:
+        Licence Type: '^Collector$'   # mobile collectors: the address is an office or home
+    attrs:
+      licence_type: Licence Type
+      expires_on: Expiry Date
+      local_authority: Local Authority
+    confidence:
+      base: 0.2
+
+  enforcement:
+    slug: enforcement-action
+    source_id: ea_reg_enforcement
+    category: enforcement
+    subcategory: enforcement_action
+    evidence_type: regulatory_action
+    id_field: Action Number
+    holder_fields: [Offender]
+    corporate_field: Offender
+    name_field: null
+    location: postcode
+    postcode_from: Address            # the postcode at the end of the address
+    location_confidence: approx
+    status: recorded
+    attrs:
+      action_type: Action Type
+      action_date: Action Date
+      legislation: Relevant Legislation
+      agency_function: Agency Function
+    confidence:
+      base: 0.3
+      field: Agency Function
+      rules:
+        - {pattern: 'Water Quality', confidence: 0.5, tag: water_quality}
+        - {pattern: 'Waste', confidence: 0.4, tag: waste}
+        - {pattern: 'IPPC|Process Industry', confidence: 0.5, tag: industry}

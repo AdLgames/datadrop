@@ -162,3 +162,90 @@ sources:
     notes: >-
       API v1.3.1 (OpenAPI at /water-quality/api/swagger, checked 2026-12-19). No key.
       0.8 s between requests hit HTTP 429 on the codelist; 2 s did not.
+
+  # A6 ea_registers: EA Public Registers Online (checked 2026-12-19). Each register is a
+  # bulk CSV ZIP from {api}/downloads/{register}; the ZIP's licence note links the
+  # data.gov.uk record that carries the special conditions quoted below.
+  ea_reg_installations:
+    name: Environment Agency - Public Register - Industrial Installations (EPR)
+    url: https://environment.data.gov.uk/public-register/view/search-industrial-installations
+    licence: >-
+      Environment Agency Conditional Licence, with special conditions: internal or
+      personal use only (sublicensing only on the same terms); permitted use is one year;
+      use restricted to protect the rights or confidentialities of others
+    attribution: Contains Environment Agency information © Environment Agency and/or database right
+    review_by: 2027-12-01
+    polite_delay_s: 1.0
+    notes: >-
+      Conditions from data.gov.uk dataset 1b268e32-d399-4e1c-87a0-00a17a11fce6 (linked
+      from the download's licence note). The weekly download restarts the one-year term.
+      Holder names pass through redact_operator(); addresses are not stored.
+
+  ea_reg_water_discharges:
+    name: Environment Agency - Public Register - Water Discharges (consents and permits)
+    url: https://environment.data.gov.uk/public-register/view/search-water-discharge-consents
+    licence: >-
+      Environment Agency Conditional Licence, with special conditions: internal or
+      personal use only; MUST NOT BE PUBLISHED in any way; permitted use is one year;
+      restricted because the register contains personal data
+    attribution: Contains Environment Agency information © Environment Agency and/or database right
+    review_by: 2027-12-01
+    polite_delay_s: 1.0
+    notes: >-
+      Conditions from data.gov.uk dataset 55b8eaa8-60df-48a8-929a-060891b7a109. Nothing
+      from this register may appear in any published output, the phase-2 viewer
+      included, without the EA's written permission. Domestic discharges are not loaded.
+
+  ea_reg_waste_operations:
+    name: Environment Agency - Public Register - Waste Operations (EPR waste sites)
+    url: https://environment.data.gov.uk/public-register/view/search-waste-operations
+    licence: >-
+      Environment Agency Conditional Licence, with special conditions: limited to one
+      year; contains personal data (sites operated by individuals or partnerships) for
+      which the licensee is responsible under data protection law
+    attribution: Contains Environment Agency information © Environment Agency and/or database right
+    review_by: 2027-12-01
+    polite_delay_s: 1.0
+    notes: >-
+      Conditions from data.gov.uk dataset e2cc8101-d8b7-434d-a26a-9115061bb57c. The
+      end-of-life vehicles register is a subset of this one (all 1,504 permits match) and
+      is not loaded separately.
+
+  ea_reg_scrap_metal:
+    name: Environment Agency - Public Register - Scrap Metal Dealers (site licences)
+    url: https://environment.data.gov.uk/public-register/view/search-scrap-metal-dealers
+    licence: Open Government Licence v3.0
+    attribution: Contains Environment Agency information © Environment Agency and/or database right
+    review_by: 2027-12-01
+    polite_delay_s: 1.0
+    notes: >-
+      Site licences with a corporate business name only (collector licences and
+      individuals are not loaded); located by postcode via postcodes.io.
+
+  ea_reg_enforcement:
+    name: Environment Agency - Public Register - Enforcement Action against Corporate Entities
+    url: https://environment.data.gov.uk/public-register/view/search-enforcement-action
+    licence: Open Government Licence v3.0
+    attribution: Contains Environment Agency information © Environment Agency and/or database right
+    review_by: 2027-12-01
+    polite_delay_s: 1.0
+    notes: >-
+      Court cases and enforcement notices since 1998. Corporate offenders only (a few
+      named individuals are dropped); located by the postcode in the offender's address,
+      which may be an office rather than the site (location_confidence 'approx').
+
+  postcodes_io:
+    name: postcodes.io (Ideal Postcodes) - postcode lookup
+    url: https://postcodes.io/docs/licences
+    licence: >-
+      OS OpenData licence / Open Government Licence v3.0 (Great Britain postcode data)
+    attribution: >-
+      Contains Ordnance Survey data © Crown copyright and database right. Contains Royal
+      Mail data © Royal Mail copyright and database right. Contains National Statistics
+      data © Crown copyright and database right
+    review_by: 2027-12-01
+    polite_delay_s: 0.3
+    notes: >-
+      Geocodes register postcodes that have no grid reference (bulk POST /postcodes, 100
+      per call; /terminated_postcodes for retired ones). Only postcodes are sent. To be
+      replaced by ONSPD when A8 loads it.

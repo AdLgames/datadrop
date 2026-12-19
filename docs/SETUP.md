@@ -118,6 +118,11 @@ create issues (the workflows ask for `issues: write`).
    resumes. After that each weekly run re-reads the last 120 days. A5 adds no
    migration, so 00 setup is not needed again for it. Run **09 seeds** once more as
    well: it gives the 62 Fidra TFA samples the EA determinand code (2872).
+8. **Actions → 02 weekly EA core → Run workflow**: loads the EA public registers for
+   the pilot (A6: installations, water discharges, waste operations, scrap-metal sites,
+   enforcement actions; about 17,800 rows, ~13 MB) in about a minute. After that it
+   runs every Monday at 02:17 UTC. No migration; 00 setup is not needed for it.
+   The water-discharge register's licence forbids publishing it in any form.
 
 ## Local development
 
