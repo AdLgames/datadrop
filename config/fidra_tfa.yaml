@@ -1,0 +1,57 @@
+# A4 fidra_tfa_seed (CLAUDE.md §6). One-off seed of the Fidra / University of York TFA
+# survey: Stanforth et al. (2026), Environ. Sci.: Processes Impacts,
+# doi:10.1039/d6em00715e, supplementary information Table S3 (one row per sample).
+#
+# The publisher site (pubs.rsc.org) refuses automated downloads (HTTP 403, checked
+# 2026-12-19), so the SI PDF is uploaded by hand to R2 under `seed_prefix` and read
+# from there. Its sha256 is pinned: a different file stops the run until someone
+# has checked it and updated `expected_sha256` and `expected_rows`.
+
+source_id: fidra_tfa
+seed_prefix: seed/fidra_tfa/
+seed_suffix: .pdf
+expected_sha256: bfe195fd30f87bb096eadecb495f203c603a23cb8ae95a828de622f0383d46fd
+expected_rows: 214
+
+# Table S3 runs from its caption to the next table's caption.
+table_start: "Table S3:"
+table_end: "Table S4:"
+
+determinand: TFA
+unit: ng/L
+# Paper §2.2: LOD 37.4 ng/L (SD of 8 replicates at 100 ng/L x Grubbs t), LOQ 74.9 ng/L.
+lod_ng_l: 37.4
+loq_ng_l: 74.9
+
+# Sample dates are not published, only the season. Fidra project report (Li et al.
+# 2025): samples were taken in July 2022, October 2022, January 2023 and April 2023,
+# "within a one-month timeframe of each other". sampled_at = first day of the month
+# (UTC) with attrs.sampled_at_precision = "month".
+season_months:
+  Summer: "2022-07"
+  Autumn: "2022-10"
+  Winter: "2023-01"
+  Spring: "2023-04"
+
+# Region column values as printed. The river name is the text between the longitude
+# and the region, so an unknown region fails the parse instead of being guessed.
+regions:
+  - Northern Ireland
+  - Northeast England
+  - Yorkshire
+  - South Wales
+  - Northeast Scotland
+  - Central Scotland
+  - Southwest Scotland
+  - Scottish Highlands
+
+# York campaign river names carry the campaign name ("River Foss York"); site_name
+# drops it, attrs.river_name_reported keeps the printed value.
+river_name_fixes:
+  River Foss York: River Foss
+  River Ouse York: River Ouse
+  River Derwent York: River Derwent
+
+medium: river
+medium_overrides:  # by site_name (after river_name_fixes)
+  Cardiff Bay Wetlands: wetland
