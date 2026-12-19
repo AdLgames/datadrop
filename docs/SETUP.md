@@ -123,6 +123,13 @@ create issues (the workflows ask for `issues: write`).
    enforcement actions; about 17,800 rows, ~13 MB) in about a minute. After that it
    runs every Monday at 02:17 UTC. No migration; 00 setup is not needed for it.
    The water-discharge register's licence forbids publishing it in any form.
+9. **Analysis views** (`sql/004_views.sql`): run **00 setup** first (it applies the
+   migration and builds `site_upstream_sources`), then **03 weekly water → Run
+   workflow**. Its new second job, `refresh_views`, refreshes the views after the water
+   run and logs how many rows each returns. From then on it runs every Tuesday after
+   the water job. To look at the views, use the Neon SQL Editor, e.g.
+   `SELECT * FROM v_sources_in_spz LIMIT 50;` or
+   `SELECT * FROM v_upstream_sources('<site_code>');`.
 
 ## Local development
 

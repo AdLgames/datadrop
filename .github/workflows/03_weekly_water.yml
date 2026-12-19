@@ -1,6 +1,7 @@
 # A5: PFAS observations from the EA Water Quality Archive API (CLAUDE.md §6).
 # The first runs backfill from 2003 a year-window at a time and resume from the
 # checkpoint; after that each run re-reads the last 120 days. ea_hydrology is deferred.
+# Then refresh_views refreshes the analysis layer.
 name: 03 weekly water
 
 on:
@@ -19,4 +20,16 @@ jobs:
       agent: ea_water_quality
       deadline_min: 20
       timeout_min: 28
+    secrets: inherit
+
+  # Refresh the analysis layer (sql/004_views.sql) even if the water run failed:
+  # other tables may have changed since last week.
+  refresh_views:
+    needs: water_quality
+    if: ${{ !cancelled() }}
+    uses: ./.github/workflows/_run_agent.yml
+    with:
+      agent: refresh_views
+      deadline_min: 5
+      timeout_min: 13
     secrets: inherit
