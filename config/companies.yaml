@@ -1,0 +1,37 @@
+# A8 companies_sic: Companies House "Free Company Data Product" + Code-Point Open.
+source_id: companies_house           # v_source_indicators uses this id for companies
+download_page: https://download.companieshouse.gov.uk/en_output.html
+# the page links one big file and the same data in parts; the parts are read one at a
+# time, each committed with a checkpoint, so a run can stop and resume between parts
+part_pattern: '^BasicCompanyData-(\d{4}-\d{2}-\d{2})-part(\d+)_(\d+)\.zip$'
+sic_config: sic_codes                # config/sic_codes.yaml
+expected_columns:
+  - CompanyName
+  - CompanyNumber
+  - RegAddress.PostCode
+  - CompanyCategory
+  - CompanyStatus
+  - IncorporationDate
+  - SICCode.SicText_1
+  - SICCode.SicText_2
+  - SICCode.SicText_3
+  - SICCode.SicText_4
+  - URI
+batch_size: 1000
+
+postcodes:
+  source_id: os_codepoint_open
+  os_downloads_api: https://api.os.uk/downloads/v1
+  os_product: CodePointOpen
+  os_format: CSV
+
+api:
+  base: https://api.company-information.service.gov.uk
+  key_env: CH_API_KEY                # HTTP basic auth: key as user name, empty password
+  # Companies House allows 600 requests per 5 minutes per key: one every 0.5 s.
+  # polite_delay_s for source ch_api in sources.yaml keeps under it.
+  source_id: ch_api
+  max_per_run: 400                   # a backlog is worked off over several runs
+  recheck_after_days: 30             # missing companies still not closed are re-asked later
+  # API company_status values that confirm the company has gone from the register
+  closed_statuses: [dissolved, converted-closed, removed, closed]

@@ -14,7 +14,8 @@
     "tfa_seed": "uv run python -m agents.fidra_tfa_seed",
     "water_quality": "uv run python -m agents.ea_water_quality",
     "registers": "uv run python -m agents.ea_registers",
-    "refresh_views": "uv run python -m agents.refresh_views"
+    "refresh_views": "uv run python -m agents.refresh_views",
+    "companies": "uv run python -m agents.companies_sic"
   },
   "dependencies": {
     "@neon/config": "^1.18.0",

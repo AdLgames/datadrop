@@ -798,3 +798,114 @@ Limits, all to keep in mind when reading results:
 The migration takes about 2 s, including building `site_upstream_sources` (about 50 ms
 a site). A refresh takes about 2 s. `site_upstream_sources` is 6 MB.
 **Tier 2 acceptance:** `v_sources_in_spz` returns rows for the pilot.
+
+## A8 companies_sic (2026-12-19)
+
+### Sources (checked live 2026-12-19)
+- **Companies House Free Company Data Product**, `https://download.companieshouse.gov.uk/en_output.html`.
+  - The page links `BasicCompanyDataAsOneFile-<date>.zip` (470 MB) and the same data as
+    7 parts (`BasicCompanyData-<date>-partN_7.zip`, about 70 MB each, about 420 MB of CSV
+    each unpacked).
+  - The file is dated by its publication day, not the 1st of the month (`2026-12-19`
+    today). gov.uk now calls it a **daily** snapshot, while the page still says monthly;
+    the agent reads the date from the page and runs monthly.
+  - It holds **live companies only**: Active, Active – Proposal to Strike off,
+    Liquidation, In Administration, and so on. 5,695,205 rows in all.
+  - **Licence:** none is stated on the page, its FAQ or the data.gov.uk records (Barnet's
+    copies say "not specified"). It is public-register data that Companies House gives
+    away for reuse, so it is treated as OGL v3 / Crown copyright for internal use, with a
+    `review_by` of 2027-06-01. **Confirm with Companies House before publishing.**
+- **Postcodes: OS Code-Point Open**, not ONSPD. It comes from the OS Downloads API (product
+  `CodePointOpen`, CSV, 14 MB, md5 checked) and is OGL. Every current GB postcode has
+  a 1 m grid reference and its local-authority district (`Admin_district_code`).
+  - All 27 pilot LADs are present, with 184,787 postcodes. That gives the LAD code and
+    the coordinates the spec asks for.
+  - ONSPD is about 200 MB on the ONS portal and adds terminated postcodes and many other
+    geographies, which this agent does not need.
+  - Its limit: it has **live postcodes only**. A registered office at a retired postcode is
+    dropped (`outside_scope_or_unknown_postcode`).
+- **Companies House REST API** (`api.company-information.service.gov.uk`, free key, HTTP
+  basic auth with the key as the user name). I checked that it answers 401 with no key.
+  The fields used (`company_status`, its enum, and `date_of_cessation`) come from the
+  official swagger spec. **No live key was available here**, so the API fixtures are
+  synthetic, in the spec's shape. The first GitHub run with `CH_API_KEY` is the live
+  check.
+
+### Method
+- **Parts, not the single file.** Each part is downloaded to `/tmp`, streamed row by row
+  from inside the ZIP (never unpacked) and deleted afterwards. One part plus its
+  checkpoint is one transaction, so a run that hits its deadline resumes at the next
+  part.
+- **Rows broken by a newline.** A few rows in the file are split by an unquoted newline
+  inside a previous-name field: 3 bad lines in part 1, 1 such row across the whole file.
+  The reader joins the two pieces back together when their widths add up to the header
+  width.
+- **SIC filter** (`config/sic_codes.yaml`):
+  - It matches the first 5 digits of each of the four `SICCode.SicText_n` fields. Old
+    4-digit SIC 2003 codes never match.
+  - Prefixes 13, 15, 17, 20, 22, 26 and 38 match by group. Exact codes are weighted high:
+    13931 and 13939 carpets, 20301 paints, 20411 and 20412 detergents and cleaning
+    products, 25610 metal coating (all 0.8), and 52230 air transport services (0.6).
+  - `sic_weight` is the highest matched weight. The views use it as the company's
+    confidence, times the registered-office location weight of 0.4.
+- **Scope:** Code-Point Open is read into memory, but only postcodes whose point lies in
+  the buffered scope polygon (219,330 for the pilot). A company is kept when its
+  registered-office postcode is one of them. This is an exact point-in-polygon test, not
+  a prefix match, so `S` never matches `SK`. `lad_code` is Code-Point Open's district,
+  and the buffer brings in neighbouring LADs (50 in the pilot result).
+- **Stored:** `postcode`, the postcode point (`geom`, `geom_27700`),
+  `location_confidence = 'registered_office'`, `attrs` (`ch_status`, `ch_category`,
+  `sic_matched`), and `status = 'active'` for anything in the file.
+  - Address lines are never read into the database.
+  - The R2 archive is one gzip CSV per part. It holds only the SIC-matched rows for all
+    of GB (about 53,000 a month), with name, number, postcode, category, status,
+    incorporation date, SIC codes and URI, and no address lines. The gzip `mtime` is 0,
+    so an unchanged part dedupes.
+  - The 470 MB file is not archived, as the spec says.
+- **Personal data:** these are corporate bodies, so names are kept and `redact_operator()`
+  is not applied (it would also drop corporate names without "Ltd", such as some
+  guarantee companies). A small company's registered office can be a director's home, so
+  only the postcode is kept, never the address. The postcode is the location of the
+  company's registered office, which is on the public register.
+
+### Monthly diff (migration 005)
+`sql/005_companies_tracking.sql` adds `attrs`, `dissolved_on`, `status_checked_at` and
+indexes on `(status, last_seen)` and `lad_code`.
+- Every company in the file gets `last_seen` = the snapshot date. `first_seen` is set on
+  insert only.
+- A stored company that is still in the file but **no longer matches** (its SIC codes
+  changed, or its office moved out of scope) is deleted.
+- After the last part, stored companies that were `active` and are not in this snapshot
+  become `missing_from_bulk`, keeping their `last_seen`.
+- **Confirmation** (`companies_sic:confirm`) asks the API about `missing_from_bulk`
+  companies, at most 400 a run, 0.55 s apart (the limit is 600 requests per 5 minutes).
+  - `dissolved`, `converted-closed`, `removed` or `closed` sets `dissolved` with
+    `dissolved_on` = `date_of_cessation`.
+  - A 404 also sets `dissolved` (`attrs.api_status = 'not_found'`).
+  - Any live status sets the company back to `active`.
+  - Companies are re-asked after 30 days. Without `CH_API_KEY` the job logs it and
+    leaves them as they are.
+  - A 401 (bad key) fails the job.
+- A company that reappears in a later file is rewritten as `active`, and `dissolved_on`
+  and `status_checked_at` are cleared.
+
+### Live local run (pilot, 27 LADs)
+- **First run:** all 7 parts in **128 s** (about 17 s a part, mostly the download),
+  peak memory **148 MB**.
+- **Second run** of the same snapshot: skipped in 1 s (`snapshot already loaded`). After
+  I cleared the checkpoint, a full re-read **wrote 0**.
+- **5,695 companies** out of 53,017 SIC matches in GB. By group: waste 38 = 1,756,
+  textiles 13 = 1,170, chemicals 20 = 993, plastics 22 = 970, electronics 26 = 674,
+  paper 17 = 368, metal coating 25610 = 206, leather 15 = 123, air transport 52230 = 86.
+  534 carry weight 0.8.
+- Companies House status: Active 5,142, Proposal to Strike off 363, Liquidation 174,
+  In Administration 16.
+- **Registered-office clusters:** 152 companies sit at postcodes shared by 10 or more of
+  them (61 at one accountant's postcode). Such points are formation agents or
+  accountants, not sites. Readers should treat the 0.4 location weight as generous for
+  these. A cluster flag in the views is a possible follow-up.
+- `companies` is **3.2 MB**.
+
+### Schedule
+In `05 monthly bulk`, after `receptors` (`needs: receptors`, `if: !cancelled()`).
+Deadline 20, timeout 28. Order: `bulk`, then `confirm`, sharing the deadline.

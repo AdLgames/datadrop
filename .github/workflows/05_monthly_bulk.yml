@@ -1,6 +1,6 @@
 # Monthly bulk snapshots (CLAUDE.md §5.2). Jobs run one after another (needs:) so
 # they never compete for the database. receptor_zones (A3) rides here too: its
-# sources are monthly-or-slower snapshots. companies_sic and hmlr_inspire join later.
+# sources are monthly-or-slower snapshots. companies_sic (A8) follows; hmlr_inspire later.
 name: 05 monthly bulk
 
 on:
@@ -29,6 +29,16 @@ jobs:
     uses: ./.github/workflows/_run_agent.yml
     with:
       agent: receptor_zones
+      deadline_min: 20
+      timeout_min: 28
+    secrets: inherit
+
+  companies:
+    needs: receptors
+    if: ${{ !cancelled() }}
+    uses: ./.github/workflows/_run_agent.yml
+    with:
+      agent: companies_sic
       deadline_min: 20
       timeout_min: 28
     secrets: inherit

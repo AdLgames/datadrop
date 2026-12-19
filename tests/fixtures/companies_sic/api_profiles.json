@@ -1,0 +1,16 @@
+{
+ "_note": "Shapes follow the Companies House companyProfile model (swagger spec, checked 2026-12-19); values are synthetic (no API key was available for a live call).",
+ "T0000002": {
+  "company_number": "T0000002",
+  "company_name": "SYNTHETIC PLASTICS LTD",
+  "company_status": "dissolved",
+  "date_of_cessation": "2026-12-30",
+  "type": "ltd"
+ },
+ "T0000099": {
+  "company_number": "T0000099",
+  "company_name": "SYNTHETIC LIVE LTD",
+  "company_status": "active",
+  "type": "ltd"
+ }
+}

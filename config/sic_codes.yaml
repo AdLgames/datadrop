@@ -1,0 +1,22 @@
+# A8: SIC 2007 codes for the Companies House filter (CLAUDE.md §6 A8).
+# A company matches if any of its four SIC codes matches; its sic_weight is the highest
+# weight among its matched codes. `codes` (exact 5-digit) win over `prefixes`.
+# Weights are placeholders, to be reviewed with the analysis views (they become the
+# company's confidence in v_source_indicators, times the registered-office location
+# weight 0.4).
+prefixes:
+  "13": 0.4   # textiles
+  "15": 0.4   # leather
+  "17": 0.4   # paper and paper products
+  "20": 0.5   # chemicals and chemical products
+  "22": 0.4   # rubber and plastic products
+  "26": 0.3   # computer, electronic and optical products
+  "38": 0.5   # waste collection, treatment and disposal; materials recovery
+codes:
+  "13931": 0.8  # manufacture of woven or tufted carpets and rugs
+  "13939": 0.8  # manufacture of other carpets and rugs
+  "20301": 0.8  # manufacture of paints, varnishes and similar coatings, mastics and sealants
+  "20411": 0.8  # manufacture of soap and detergents
+  "20412": 0.8  # manufacture of cleaning and polishing preparations
+  "25610": 0.8  # treatment and coating of metals (chrome plating)
+  "52230": 0.6  # service activities incidental to air transportation (AFFF)

@@ -247,5 +247,50 @@ sources:
     polite_delay_s: 0.3
     notes: >-
       Geocodes register postcodes that have no grid reference (bulk POST /postcodes, 100
-      per call; /terminated_postcodes for retired ones). Only postcodes are sent. To be
-      replaced by ONSPD when A8 loads it.
+      per call; /terminated_postcodes for retired ones). Only postcodes are sent. Kept
+      after A8: Code-Point Open (used there) has no retired postcodes, which the
+      enforcement register needs.
+
+  companies_house:
+    name: Companies House - Free Company Data Product (basic company data)
+    url: https://download.companieshouse.gov.uk/en_output.html
+    licence: >-
+      Companies House public register data, published free for reuse; no licence is
+      stated on the download page or its FAQ. Treated as Open Government Licence v3.0
+      (Crown copyright) pending confirmation.
+    attribution: Contains Companies House data © Crown copyright
+    review_by: 2027-06-01
+    polite_delay_s: 0.5
+    notes: >-
+      Snapshot of live companies (the page now says daily; the agent runs monthly). Only
+      companies with a configured SIC code whose registered office postcode is in scope
+      are kept, with location_confidence 'registered_office' (often not the operating
+      site). Licence to be confirmed with Companies House before any publication.
+
+  ch_api:
+    name: Companies House Public Data API (company profile)
+    url: https://developer.company-information.service.gov.uk/
+    licence: >-
+      Companies House public register data via the free API (key required); used only
+      to confirm the status of companies missing from the bulk file. Same terms as
+      companies_house.
+    attribution: Contains Companies House data © Crown copyright
+    review_by: 2027-06-01
+    polite_delay_s: 0.55
+    notes: >-
+      600 requests per 5 minutes per key. Only the company status and date of cessation
+      are read.
+
+  os_codepoint_open:
+    name: Ordnance Survey - Code-Point Open
+    url: https://www.ordnancesurvey.co.uk/products/code-point-open
+    licence: Open Government Licence v3.0 (OS OpenData)
+    attribution: >-
+      Contains OS data © Crown copyright and database right. Contains Royal Mail data ©
+      Royal Mail copyright and database right. Contains National Statistics data © Crown
+      copyright and database right
+    review_by: 2027-12-01
+    notes: >-
+      Current GB postcode units with a 1 m grid reference and the local authority district
+      code. Used to place companies by registered office postcode. Live postcodes only
+      (no terminated ones).

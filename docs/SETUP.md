@@ -130,6 +130,12 @@ create issues (the workflows ask for `issues: write`).
    the water job. To look at the views, use the Neon SQL Editor, e.g.
    `SELECT * FROM v_sources_in_spz LIMIT 50;` or
    `SELECT * FROM v_upstream_sources('<site_code>');`.
+10. **Companies (A8)**: get a free Companies House API key (developer.company-information
+   .service.gov.uk → register → create an application → *REST* API key) and save it as
+   the `CH_API_KEY` repository secret. Run **00 setup** (migration 005), then **05
+   monthly bulk → Run workflow**. Its new `companies` job reads the Companies House file
+   in 7 parts (about 2 minutes) and keeps about 5,700 pilot companies. Without the key
+   it still loads; only the dissolution check waits for the key.
 
 ## Local development
 
