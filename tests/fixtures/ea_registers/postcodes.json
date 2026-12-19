@@ -1,0 +1,77 @@
+{
+ "_note": "postcodes.io lookups 2026-12-19: live = POST /postcodes (eastings, northings or null), terminated = GET /terminated_postcodes/{pc} result",
+ "live": {
+  "HU2 0PE": null,
+  "HU3 2BP": [
+   508542,
+   427615
+  ],
+  "HU3 4EJ": [
+   507713,
+   427670
+  ],
+  "HU4 6AH": [
+   505382,
+   428771
+  ],
+  "HU6 7QH": null,
+  "HU7 0BT": [
+   510474,
+   431482
+  ],
+  "HU8 8BT": [
+   510130,
+   430559
+  ],
+  "HU9 5PB": [
+   514631,
+   428227
+  ],
+  "LE1 7JA": [
+   459509,
+   303730
+  ],
+  "LE3 1UX": [
+   454056,
+   303965
+  ],
+  "NG13 8AP": [
+   470497,
+   339991
+  ],
+  "YO1 1AA": null,
+  "YO10 4EY": [
+   460822,
+   450326
+  ]
+ },
+ "terminated": {
+  "HU2 0PE": {
+   "eastings": 509979,
+   "latitude": 53.752802,
+   "longitude": -0.333532,
+   "month_terminated": 6,
+   "northings": 429779,
+   "postcode": "HU2 0PE",
+   "year_terminated": 2025
+  },
+  "HU6 7QH": {
+   "eastings": 509890,
+   "latitude": 53.77007,
+   "longitude": -0.334198,
+   "month_terminated": 5,
+   "northings": 431699,
+   "postcode": "HU6 7QH",
+   "year_terminated": 2026
+  },
+  "YO1 1AA": {
+   "eastings": 459652,
+   "latitude": 53.960448,
+   "longitude": -1.092345,
+   "month_terminated": 6,
+   "northings": 451975,
+   "postcode": "YO1 1AA",
+   "year_terminated": 1998
+  }
+ }
+}
