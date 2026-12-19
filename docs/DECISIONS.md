@@ -687,3 +687,106 @@ second run writes 0. `pfas_features` grows by 13 MB.
 ### Schedule
 `02 weekly EA core`, Mondays 02:17 UTC, deadline 20, timeout 28. One AgentRun per
 register (`ea_registers:<register>`), snapshot drift per register.
+
+## Analysis views: `sql/004_views.sql` (2026-12-19)
+
+### Name and shape
+- The spec's `sql/002_views.sql` is `sql/004_views.sql`: 002 and 003 were taken by the A3
+  and A4 tracking migrations, and migrations apply in file order.
+- `v_upstream_sources(site_code)` takes arguments, so it is a **SQL function**, not a
+  view: `v_upstream_sources(p_site_code, p_max_km DEFAULT 10, p_buffer_m DEFAULT 500,
+  p_snap_m DEFAULT 250)`. `mv_upstream_sources` is the same for every surface-water
+  site at the defaults, materialised.
+- `v_source_indicators` (new) puts `pfas_features` and `companies` in one shape, so every
+  view treats both alike. **It must stay flattenable**: every column typed explicitly in
+  both UNION ALL branches and no WHERE clause. With a WHERE clause PostgreSQL could not
+  pull the union up, the spatial joins fell back to sequential scans, and one site's
+  upstream search took 2.6–5.6 s instead of 15–50 ms.
+- `companies` gets a `geom_27700` point column and GiST index (A8 fills it), so companies
+  join like every other layer. The view gives them `source_id = 'companies_house'`,
+  `category = 'company'` and `sic_weight` as their confidence: A8 must use that id.
+- Plain views where they are fast enough (`v_sources_in_spz` about 40 ms,
+  `v_pfas_site_summary` about 40 ms for the whole pilot); only the all-sites upstream
+  table is materialised.
+
+### Evidence type and confidence on every row
+| view | evidence_type | confidence |
+|---|---|---|
+| v_sources_in_spz | `co_location` | indicator confidence × location weight |
+| v_upstream_sources / mv_upstream_sources | `upstream_co_location` | indicator confidence × location weight |
+| v_pfas_site_summary | `measurement` | 1.0 (reported results) |
+
+- The indicator's own `evidence_type` and `confidence` are kept beside them
+  (`indicator_evidence_type`, `indicator_confidence`), e.g. `regulatory_action` for
+  enforcement rows.
+- Location weight (`location_weight()`, placeholders): exact 1.0, site_postcode 0.8,
+  approx 0.6, registered_office 0.4, unknown 0.5. Change it with `CREATE OR REPLACE` in a
+  later migration.
+- Distance does not lower the confidence; `along_river_km` and `offset_m` are returned
+  so a reader can weigh it. To revisit with the confidence placeholders (A6).
+
+### v_sources_in_spz
+- One row per (indicator, SPZ polygon), using `ST_Intersects` in EPSG:27700. SPZs nest
+  (SPZ1 inside SPZ2 inside SPZ3), so an indicator appears once per zone it touches;
+  `innermost` marks the tightest one. The subsurface-activity zones (1c–3c) are ranked
+  separately (`subsurface_zone`).
+- `relation` is `within` or `overlaps` (landfill polygons can cross a zone edge).
+- All statuses are kept (revoked permits, closed landfills): a past activity is still a
+  potential source indicator. `status` is in the row.
+
+### v_upstream_sources
+1. The site is the latest **surface-water** sample point of that `site_code` (river,
+   canal, lake, estuarine, wetland: `surface_water_media()`). Groundwater, effluent,
+   sediment and biota points are not on a river line, and return nothing.
+2. It snaps to the nearest `river_network` edge within 250 m (`snap_m` is returned).
+3. A recursive CTE walks upstream (`to_node = from_node`; A3 stores every edge in the
+   downstream direction) until `p_max_km`. Each path carries the edges it has used, so
+   loops in the network (braids, canals) cannot recurse forever; each edge keeps its
+   shortest distance.
+4. Indicators within `p_buffer_m` of those edges, each once, at its shortest distance
+   along the river (`along_river_km`) with its distance from the river (`offset_m`).
+
+Limits, all to keep in mind when reading results:
+- The walk stops at the edge of the loaded network (pilot scope + 5 km).
+- Indicators at `along_river_km = 0` are beside the sampling point and may be on either
+  side of it.
+- Results are only as good as the snap: a sampling point on a drain or ditch that OS
+  Open Rivers does not map may snap to the wrong channel or not at all. In the pilot,
+  314 of the 351 surface-water sites snap (median 4.3 m); 37 are more than 250 m
+  from a mapped river. All 16 Fidra sites snap to the river they are named after.
+- OS Open Rivers is a 1:15,000–1:25,000 centreline network: lakes are centrelines,
+  and culverted or minor drains are missing.
+
+### v_pfas_site_summary
+- One row per `source_id`, `site_code`, `medium` and `determinand_code`. **Media are
+  never mixed** (A5).
+- `value_ng_l` holds the LOD for below-LOD results, so `max_detected_ng_l` and
+  `median_detected_ng_l` use detected results only, and `min_lod_ng_l`/`max_lod_ng_l`
+  give the LOD range. Sediment and biota (mass per mass) have no ng/L values; their
+  `units` are listed.
+- `month_precision_dates` flags the Fidra samples, whose dates are months only (A4).
+- Grouping is by the EA determinand code, and the EA uses separate codes for one
+  compound's forms (e.g. PFOS as "Perfluorooctylsulphonate anion", "Perfluorooctanesulfonic
+  acid (linear)" and "(branched)"). Grouping those into compounds is left for later; it
+  needs a reviewed mapping in `config/determinands.yaml`.
+
+### Refresh
+- `refresh_analysis_views()` refreshes `mv_upstream_sources` and returns the row counts.
+  It is `SECURITY DEFINER` (owned by the migration role) with `EXECUTE` granted only to
+  `ingest`, because only an owner can refresh a materialised view.
+- `agents.refresh_views` (`analysis_views:refresh`, snapshot drift on the materialised
+  rows) calls it and records every view's row count in `ingestion_runs.detail.rows`.
+  It is a second job in `03 weekly water`, after `water_quality`, and runs even if that
+  failed (`if: !cancelled()`).
+- The migration builds the materialised view with data, so it is usable straight away.
+
+### Local pilot result (all agents loaded, 2026-12-19)
+| | rows |
+|---|---|
+| v_sources_in_spz | 2,896 (spz1 205, spz2 475, spz3 2,210, subsurface 6) |
+| mv_upstream_sources | 10,744 for 261 sites (permit 8,497, landfill 1,791, enforcement 456) |
+| v_pfas_site_summary | 28,625 (groundwater 15,896, river 11,922, lake 353, ...) |
+
+The migration takes about 2 s, including building `mv_upstream_sources` (about 50 ms a
+site). A refresh takes about 2 s. `mv_upstream_sources` is 6 MB.
+**Tier 2 acceptance:** `v_sources_in_spz` returns rows for the pilot.
