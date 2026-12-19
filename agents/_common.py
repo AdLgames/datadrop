@@ -518,6 +518,10 @@ def _gh_run_url() -> str | None:
     return None
 
 
+# Ping the connection before use when it has been idle this long (Neon suspends at 5 min).
+IDLE_RECHECK_S = 120.0
+
+
 class AgentRun:
     """Run lifecycle (§4.1).
 
@@ -569,13 +573,42 @@ class AgentRun:
         self._completed = False
         self._refuse_writes = False
         self._tx_count = 0
+        self._last_db_use = time.monotonic()
         self.checkpoint: Checkpoint
 
     # -- lifecycle
     @property
     def conn(self) -> psycopg.Connection:
         assert self._conn is not None, "AgentRun is not active"
+        now = time.monotonic()
+        if self._owns_conn and now - self._last_db_use > IDLE_RECHECK_S:
+            self._revive_conn()
+        self._last_db_use = time.monotonic()
         return self._conn
+
+    def _revive_conn(self) -> None:
+        """Reconnect if the server closed our connection while it sat idle.
+
+        Neon suspends an idle compute (5 min) and terminates its connections; an agent that
+        spends minutes on HTTP between writes (rate-limited APIs) would otherwise fail on
+        its next write. Only between transactions, and only for a connection we own.
+        """
+        conn = self._conn
+        assert conn is not None
+        if conn.info.transaction_status != psycopg.pq.TransactionStatus.IDLE and not conn.closed:
+            return
+        try:
+            if not conn.closed:
+                conn.execute("SELECT 1")
+                return
+        except psycopg.OperationalError as e:
+            log.warning("database connection was closed while idle (%s); reconnecting", e)
+        with contextlib.suppress(Exception):
+            conn.close()
+        self._conn = connect()
+        self.detail["reconnects"] = self.detail.get("reconnects", 0) + 1
+        if hasattr(self, "checkpoint"):
+            self.checkpoint._conn = self._conn
 
     def __enter__(self) -> AgentRun:
         self._started = self._clock()
@@ -643,6 +676,21 @@ class AgentRun:
                 log.warning("drift detected: %s", drift)
 
     def _write_run_row(self) -> None:
+        try:
+            self._update_run_row()
+        except psycopg.OperationalError:
+            if not self._owns_conn:
+                raise
+            # the connection died under us (e.g. Neon restarted the compute): record the
+            # outcome on a fresh one rather than lose the run row
+            log.warning("database connection lost; reconnecting to record the run")
+            with contextlib.suppress(Exception):
+                self.conn.close()
+            self._conn = connect()
+            self.detail["reconnects"] = self.detail.get("reconnects", 0) + 1
+            self._update_run_row()
+
+    def _update_run_row(self) -> None:
         self.conn.execute(
             """
             UPDATE ingestion_runs SET finished_at = now(), status = %s, rows_seen = %s,

@@ -63,6 +63,9 @@ CRS_27700 = "http://www.opengis.net/def/crs/EPSG/0/27700"
 # --------------------------------------------------------------------------- determinands
 
 
+SNAPSHOT_MARK = "# --- snapshot from the live codelist, written by --resolve-determinands"
+
+
 def _rules_hash(rules: dict[str, Any]) -> str:
     keys = ("label_patterns", "acronym_patterns", "include_codes", "exclude_codes")
     return content_hash({k: rules.get(k) for k in keys})[:16]
@@ -131,6 +134,22 @@ def determinands(run: AgentRun, http: Http, cfg: dict, rules: dict, now: dt.date
     )
     if fresh:
         return cached
+    snap_on = rules.get("resolved_on")
+    if (
+        not cached
+        and rules.get("resolved")
+        and snap_on
+        and rules.get("resolved_rules") == rhash
+        and now.date() - dt.date.fromisoformat(str(snap_on)) < DET_MAX_AGE
+    ):
+        # first run: the reviewed snapshot in git is recent and made by these rules, so
+        # skip the ~33-page codelist walk (heavily rate-limited) until it goes stale
+        dets = rules["resolved"]
+        snap_at = dt.datetime.combine(dt.date.fromisoformat(str(snap_on)), dt.time(), dt.UTC)
+        with run.tx() as cur:
+            cp.set(cur, None, last_date=snap_at, last_hash=rhash, extra={"determinands": dets})
+        run.detail["determinands_from"] = f"snapshot {snap_on}"
+        return dets
     try:
         dets = resolve_determinands(http, cfg["api"], rules)
     except Exception as e:  # noqa: BLE001 - keep going on the last known set
@@ -483,13 +502,12 @@ def write_determinands_snapshot(path=None) -> int:
     with Http(SOURCE_ID) as http:
         dets = resolve_determinands(http, load_config("water_quality")["api"], rules)
     text = path.read_text(encoding="utf-8")
-    head = text.split("\nresolved:", 1)[0].rstrip() + "\n"
-    stamp = dt.date.today().isoformat()
-    body = yaml.safe_dump({"resolved": dets}, sort_keys=False, allow_unicode=True, width=100)
-    path.write_text(
-        f"{head}\n# resolved from the live codelist on {stamp}: {len(dets)} determinands\n{body}",
-        encoding="utf-8",
+    head = text.split(SNAPSHOT_MARK, 1)[0].rstrip() + "\n"
+    meta = {"resolved_on": dt.date.today().isoformat(), "resolved_rules": _rules_hash(rules)}
+    body = yaml.safe_dump(
+        {**meta, "resolved": dets}, sort_keys=False, allow_unicode=True, width=100
     )
+    path.write_text(f"{head}\n{SNAPSHOT_MARK} ({len(dets)} determinands)\n{body}", encoding="utf-8")
     log.info("wrote %d determinands to %s", len(dets), path)
     return 0
 

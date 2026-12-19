@@ -2,7 +2,9 @@
 # codes from the live EA codelist (GET /codelist/determinand, ~8,100 entries) with the
 # rules below, caches them in sync_state for 30 days, and re-resolves monthly.
 # `resolved` is a reviewed snapshot (python -m agents.ea_water_quality
-# --resolve-determinands); the agent only falls back to it if the codelist is down.
+# --resolve-determinands). The agent starts from it while it is under 30 days old and
+# made by the current rules (`resolved_rules`), and falls back to it if the codelist
+# is down.
 #
 # A determinand is PFAS if its code is in include_codes, or it is not in exclude_codes
 # and its prefLabel or altLabel contains a label pattern (case-insensitive) or an
@@ -35,7 +37,9 @@ include_codes:           # PFAS the patterns miss (checked 2026-12-19)
 exclude_codes:           # matched by a pattern but not PFAS
   "9154": Intact faeces (altLabel "IntactFaeces" contains "tFa")
 
-# resolved from the live codelist on 2026-12-19: 159 determinands
+# --- snapshot from the live codelist, written by --resolve-determinands (159 determinands)
+resolved_on: '2026-12-19'
+resolved_rules: 1ab4511a6ff1225e
 resolved:
 - code: '2778'
   label: Sodium 8-chloroperfluoro-1-octanesulfonate
