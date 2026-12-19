@@ -102,6 +102,11 @@ create issues (the workflows ask for `issues: write`).
 5. **Actions → 05 monthly bulk → Run workflow**: loads the EA historic and
    authorised landfill boundaries for the pilot (about 4,300 features, ~15 MB in
    Neon). After that it runs on the 4th of each month at 02:09 UTC.
+   The same workflow then loads the receptor layers (A3): source protection zones,
+   WFD river and groundwater water bodies, operational catchments and OS Open
+   Rivers (about 19,300 rows, ~80 MB in Neon).
+   **When A3 is first merged, run 00 setup again before this**, so that
+   `sql/002_receptor_tracking.sql` is applied.
 
 ## Local development
 

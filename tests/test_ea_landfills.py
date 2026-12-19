@@ -242,14 +242,16 @@ def test_resume_after_deadline_skips_nothing_and_repeats_nothing(
     cfg = copy.deepcopy(CFG)
     cfg["batch_size"] = 5
     seen_ids: list[str] = []
-    real = lf.upsert_rows
+    import agents._common as common
+
+    real = common.upsert_rows
 
     def tracking(cur, table, rows, **kw):
         seen_ids.extend(r["source_record_id"] for r in rows)
         clock.advance(25)  # each batch "takes" 25 s; deadline 1 min -> 3 batches
         return real(cur, table, rows, **kw)
 
-    monkeypatch.setattr(lf, "upsert_rows", tracking)
+    monkeypatch.setattr(common, "upsert_rows", tracking)
     with respx.mock:
         _mock_sources()
         with _http("ea_historic_landfill") as http:
