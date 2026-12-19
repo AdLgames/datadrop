@@ -202,13 +202,13 @@ def test_refresh_agent(conn, world):
     ).fetchone()
     assert detail[0] == "ok" and detail[1] == 4
     assert detail[2]["rows"] == {
-        "mv_upstream_sources": 4,
+        "site_upstream_sources": 4,
         "v_sources_in_spz": 9,  # F1 x3, F3 x2, LF x2, F5, C1
         "v_pfas_site_summary": 3,
         "sites_with_upstream_indicators": 1,
     }
     mv = {
         r[0]
-        for r in conn.execute("SELECT indicator_id FROM mv_upstream_sources WHERE site_code='S'")
+        for r in conn.execute("SELECT indicator_id FROM site_upstream_sources WHERE site_code='S'")
     }
     assert mv == set(_upstream(conn, "S"))

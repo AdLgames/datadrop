@@ -695,8 +695,15 @@ register (`ea_registers:<register>`), snapshot drift per register.
   and A4 tracking migrations, and migrations apply in file order.
 - `v_upstream_sources(site_code)` takes arguments, so it is a **SQL function**, not a
   view: `v_upstream_sources(p_site_code, p_max_km DEFAULT 10, p_buffer_m DEFAULT 500,
-  p_snap_m DEFAULT 250)`. `mv_upstream_sources` is the same for every surface-water
-  site at the defaults, materialised.
+  p_snap_m DEFAULT 250)`. `site_upstream_sources` holds the same for every
+  surface-water site at the defaults, rebuilt weekly.
+- **`site_upstream_sources` is a table, not a materialised view.** Since PostgreSQL 17,
+  `CREATE`/`REFRESH MATERIALIZED VIEW` run with `search_path = pg_catalog, pg_temp`.
+  PostGIS and these functions live in `public`, so the first version (a materialised
+  view) failed in CI on PostgreSQL 18 (`relation "water_samples" does not exist`) while
+  passing locally on 16. `refresh_analysis_views()` now truncates and refills the table
+  with its own fixed `search_path`. Reproduced and checked against the CI image
+  (`postgis/postgis:18-3.6`).
 - `v_source_indicators` (new) puts `pfas_features` and `companies` in one shape, so every
   view treats both alike. **It must stay flattenable**: every column typed explicitly in
   both UNION ALL branches and no WHERE clause. With a WHERE clause PostgreSQL could not
@@ -707,13 +714,13 @@ register (`ea_registers:<register>`), snapshot drift per register.
   `category = 'company'` and `sic_weight` as their confidence: A8 must use that id.
 - Plain views where they are fast enough (`v_sources_in_spz` about 40 ms,
   `v_pfas_site_summary` about 40 ms for the whole pilot); only the all-sites upstream
-  table is materialised.
+  results are stored.
 
 ### Evidence type and confidence on every row
 | view | evidence_type | confidence |
 |---|---|---|
 | v_sources_in_spz | `co_location` | indicator confidence × location weight |
-| v_upstream_sources / mv_upstream_sources | `upstream_co_location` | indicator confidence × location weight |
+| v_upstream_sources / site_upstream_sources | `upstream_co_location` | indicator confidence × location weight |
 | v_pfas_site_summary | `measurement` | 1.0 (reported results) |
 
 - The indicator's own `evidence_type` and `confidence` are kept beside them
@@ -771,22 +778,23 @@ Limits, all to keep in mind when reading results:
   needs a reviewed mapping in `config/determinands.yaml`.
 
 ### Refresh
-- `refresh_analysis_views()` refreshes `mv_upstream_sources` and returns the row counts.
-  It is `SECURITY DEFINER` (owned by the migration role) with `EXECUTE` granted only to
-  `ingest`, because only an owner can refresh a materialised view.
-- `agents.refresh_views` (`analysis_views:refresh`, snapshot drift on the materialised
+- `refresh_analysis_views()` rebuilds `site_upstream_sources` and returns the row counts.
+  It is `SECURITY DEFINER` (owned by the migration role, fixed `search_path`) with
+  `EXECUTE` granted only to `ingest`, which has no `TRUNCATE`.
+- `agents.refresh_views` (`analysis_views:refresh`, snapshot drift on the rebuilt
   rows) calls it and records every view's row count in `ingestion_runs.detail.rows`.
   It is a second job in `03 weekly water`, after `water_quality`, and runs even if that
   failed (`if: !cancelled()`).
-- The migration builds the materialised view with data, so it is usable straight away.
+- The migration calls `refresh_analysis_views()` once, so the table is usable straight
+  away.
 
 ### Local pilot result (all agents loaded, 2026-12-19)
 | | rows |
 |---|---|
 | v_sources_in_spz | 2,896 (spz1 205, spz2 475, spz3 2,210, subsurface 6) |
-| mv_upstream_sources | 10,744 for 261 sites (permit 8,497, landfill 1,791, enforcement 456) |
+| site_upstream_sources | 10,744 for 261 sites (permit 8,497, landfill 1,791, enforcement 456) |
 | v_pfas_site_summary | 28,625 (groundwater 15,896, river 11,922, lake 353, ...) |
 
-The migration takes about 2 s, including building `mv_upstream_sources` (about 50 ms a
-site). A refresh takes about 2 s. `mv_upstream_sources` is 6 MB.
+The migration takes about 2 s, including building `site_upstream_sources` (about 50 ms
+a site). A refresh takes about 2 s. `site_upstream_sources` is 6 MB.
 **Tier 2 acceptance:** `v_sources_in_spz` returns rows for the pilot.

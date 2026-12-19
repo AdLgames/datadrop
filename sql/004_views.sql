@@ -7,9 +7,9 @@
 --   v_source_indicators     pfas_features + companies in one shape (internal building block)
 --   v_sources_in_spz        indicators inside each Source Protection Zone
 --   v_upstream_sources(...) indicators within 500 m of the river upstream of one site
---   mv_upstream_sources     the same for every surface-water site (materialised)
+--   site_upstream_sources   the same for every surface-water site (a table, refreshed)
 --   v_pfas_site_summary     per site, medium and determinand: counts, LOD share, values
---   refresh_analysis_views() refreshes the materialised views (run by agents.refresh_views)
+--   refresh_analysis_views() rebuilds site_upstream_sources (run by agents.refresh_views)
 
 -- Companies (A8) get a 27700 point like every other layer, so distance joins can use an
 -- index. A8 fills it; until then the table is empty.
@@ -224,15 +224,15 @@ ORDER BY h.indicator_kind, h.indicator_id, h.along_km
 $$;
 
 -- v_upstream_sources for every surface-water sampling site, at the default distances.
-CREATE MATERIALIZED VIEW IF NOT EXISTS mv_upstream_sources AS
-SELECT u.*
-FROM (SELECT DISTINCT w.site_code
-      FROM water_samples w
-      WHERE w.site_code IS NOT NULL AND w.medium = ANY (surface_water_media())) s
-CROSS JOIN LATERAL v_upstream_sources(s.site_code) u;
-CREATE INDEX IF NOT EXISTS mv_upstream_sources_site_idx ON mv_upstream_sources (site_code);
-CREATE INDEX IF NOT EXISTS mv_upstream_sources_ind_idx
-  ON mv_upstream_sources (indicator_kind, indicator_id);
+-- A table rebuilt by refresh_analysis_views(), not a materialised view: since
+-- PostgreSQL 17, CREATE/REFRESH MATERIALIZED VIEW run with search_path = pg_catalog,
+-- pg_temp, so PostGIS (installed in public) and these functions are not found there.
+CREATE TABLE IF NOT EXISTS site_upstream_sources AS
+SELECT u.* FROM v_upstream_sources(NULL) u
+WITH NO DATA;
+CREATE INDEX IF NOT EXISTS site_upstream_sources_site_idx ON site_upstream_sources (site_code);
+CREATE INDEX IF NOT EXISTS site_upstream_sources_ind_idx
+  ON site_upstream_sources (indicator_kind, indicator_id);
 
 -- Per site, medium and determinand. Never mixes media (A5). value_ng_l holds the LOD for
 -- below-LOD results, so the value columns use detected results only and the LOD range is
@@ -275,14 +275,22 @@ SELECT x.source_id,
 FROM x
 GROUP BY x.source_id, x.site_code, x.medium, x.determinand_code;
 
--- Refreshes every materialised view in the analysis layer and returns their row counts.
--- SECURITY DEFINER so the least-privilege ingest role (not the owner) can run it.
+-- Rebuilds the stored part of the analysis layer and returns its row counts.
+-- SECURITY DEFINER (owned by the migration role) with a fixed search_path, so the
+-- least-privilege ingest role can run it; it needs TRUNCATE, which ingest does not have.
 CREATE OR REPLACE FUNCTION refresh_analysis_views()
 RETURNS TABLE (view_name TEXT, n_rows BIGINT)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 BEGIN
-  REFRESH MATERIALIZED VIEW mv_upstream_sources;
-  RETURN QUERY SELECT 'mv_upstream_sources'::text, count(*) FROM mv_upstream_sources;
+  TRUNCATE site_upstream_sources;
+  INSERT INTO site_upstream_sources
+  SELECT u.*
+  FROM (SELECT DISTINCT w.site_code
+        FROM water_samples w
+        WHERE w.site_code IS NOT NULL AND w.medium = ANY (surface_water_media())) s
+  CROSS JOIN LATERAL v_upstream_sources(s.site_code) u
+  ORDER BY u.site_code, u.along_river_km, u.indicator_kind, u.indicator_id;
+  RETURN QUERY SELECT 'site_upstream_sources'::text, count(*) FROM site_upstream_sources;
 END
 $$;
 REVOKE ALL ON FUNCTION refresh_analysis_views() FROM PUBLIC;
@@ -292,3 +300,5 @@ BEGIN
     GRANT EXECUTE ON FUNCTION refresh_analysis_views() TO ingest;
   END IF;
 END $$;
+-- Build it now, so the table is usable straight after the migration.
+SELECT * FROM refresh_analysis_views();
