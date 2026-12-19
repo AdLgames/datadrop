@@ -364,3 +364,78 @@ Runs in `05 monthly bulk` after landfills (`needs: landfills`, but `if:
 (`receptor_zones:spz` … `receptor_zones:rivers`) sharing one 20-minute deadline;
 one layer failing does not stop the others, and the process exits with the worst
 code.
+
+## A4 fidra_tfa_seed (2026-12-19)
+
+### Source and licence (checked 2026-12-19)
+- The Fidra / University of York TFA survey is now published as Stanforth, R. D. et al.
+  (2026) "National-scale monitoring reveals widespread trifluoroacetic acid (TFA)
+  contamination in UK surface waters", *Environ. Sci.: Processes Impacts*,
+  doi:10.1039/d6em00715e (online 11 Nov 2026).
+- **Licence:** the article PDF says "Licensed under CC-BY 4.0"; Crossref's licence field
+  says CC BY 3.0. Either way reuse is allowed with attribution, so this is the "store
+  the data" case of §6 A4, not "citation only". The attribution string is in
+  `config/sources.yaml` (`fidra_tfa`).
+- **Open point:** the supplementary-information PDF carries the journal's standard
+  footer "This journal is © The Royal Society of Chemistry" and states no licence of
+  its own. The paper's data statement says the data supporting the article is in the
+  SI, and the article is CC BY, so the SI is treated as CC BY. `review_by` 2027-06-01
+  is the reminder to confirm this with the authors or RSC before anything is published.
+- The earlier Fidra project report (Li et al. 2025) has only regional summaries and is
+  "© The Author(s)", reproduced with permission; it is not used as a data source.
+- Sample-level data: SI Table S3, one row per sample: Sample ID, latitude, longitude,
+  river, region, season, TFA (ng/L, or "<LOD"), the study's imputed value, modelled
+  discharge. 214 samples, 54 sites, 32 rivers, 47 below LOD.
+
+### Manual seed instead of a download
+pubs.rsc.org answers 403 to automated requests (checked from this container and
+through a separate fetcher; GitHub runners are assumed to be blocked too), and no
+copy exists on Zenodo, figshare or the York, Glasgow or Cardiff repositories. The user
+downloaded the SI in a browser; it was uploaded to R2 as
+`seed/fidra_tfa/stanforth2026_tfa_si.pdf` (566,339 bytes) on 2026-12-19. The agent
+reads the single `.pdf` under `seed/fidra_tfa/`, checks it against the pinned sha256
+in `config/fidra_tfa.yaml`, archives it to `raw/fidra_tfa/...` and parses it. A
+different file stops the run until someone checks it and updates `expected_sha256`
+and `expected_rows`. `--file PATH` reads a local copy instead (local runs).
+
+### Parsing
+pdfplumber text, regex per row, between the "Table S3:" and "Table S4:" captions (so
+the Table S1 field blanks and the Table S7 covariate rows, which reuse sample IDs, are
+never read). The region is matched against a configured list (an unknown region fails
+the parse); the river name is what lies between the longitude and the region. Short
+alphabetic lines under a row continue its river name ("River Derwent / York",
+"Kilmarnock / Water"). Checks: exactly `expected_rows` samples, unique IDs, one
+position per site, all points inside the UK.
+
+### Mapping to water_samples
+- `source_record_id` = Sample ID (e.g. `UK_Y_WI_5`); `site_code` = the ID without the
+  season (`UK_Y_5`), the same site in every season.
+- `site_name` = river, with the York campaign suffix dropped ("River Foss York" ->
+  "River Foss"; the printed value stays in `attrs.river_name_reported`).
+- `medium` = `river`, except "Cardiff Bay Wetlands" = `wetland`.
+- **Dates:** the SI gives seasons only. The Fidra report gives the months (July 2022,
+  October 2022, January 2023, April 2023; all samples within one month of each other).
+  `sampled_at` = the 1st of that month, UTC, with `attrs.sampled_at_precision =
+  'month'`. Views must not treat these as exact days.
+- **Values:** `result_value` = `value_ng_l` = the reported ng/L. "<LOD" gives
+  `is_below_lod = TRUE`, `result_value` NULL (nothing numeric was reported) and
+  `value_ng_l` = the LOD, 37.4 ng/L (paper §2.2; LOQ 74.9 ng/L, and quantified values
+  under it get `attrs.below_loq`). The study's imputed value for <LOD samples is kept in
+  `attrs.imputed_ng_l` only: it is a model estimate, not a measurement.
+- `determinand` = `TFA`; `determinand_code` stays NULL until A5 resolves the EA code.
+- Geometry: the published WGS84 point.
+
+### Migration 003
+`water_samples` had no `attrs` or seen dates. `sql/003_water_samples_tracking.sql`
+adds `attrs JSONB`, `first_seen_at`, `last_seen_at`, plus indexes on
+(source_id, last_seen_at) and (source_id, site_code). A5 will use the same columns.
+The analysis views move again: they become `sql/004_views.sql`.
+
+### Scope and result
+Scope filter as everywhere: points inside the buffered pilot polygons. Pilot: 62 of 214
+samples. West Yorkshire: Aire (2 sites), Calder, Colne (16 samples). York area: Foss
+(4 sites), Ouse (5), Derwent (3) (46 samples). 5 are below the LOD. A rerun writes 0
+rows. `water_samples` is 192 kB.
+
+### Schedule
+`09 seeds` workflow, `workflow_dispatch` only (a one-off), deadline 5, timeout 13.

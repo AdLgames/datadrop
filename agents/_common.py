@@ -879,6 +879,17 @@ class LocalStore:
     def exists(self, key: str) -> bool:
         return (self.root / key).exists()
 
+    def get_file(self, key: str, dest: Path) -> Path:
+        shutil.copyfile(self.root / key, dest)
+        return dest
+
+    def list_keys(self, prefix: str) -> list[str]:
+        base = self.root / prefix
+        if not base.exists():
+            return []
+        found = base.rglob("*") if base.is_dir() else [base]
+        return sorted(p.relative_to(self.root).as_posix() for p in found if p.is_file())
+
 
 class R2Store:
     def __init__(self) -> None:
@@ -905,6 +916,18 @@ class R2Store:
             return True
         except self.s3.exceptions.ClientError:
             return False
+
+    def get_file(self, key: str, dest: Path) -> Path:
+        self.s3.download_file(self.bucket, key, str(dest), Config=self.transfer)
+        return dest
+
+    def list_keys(self, prefix: str) -> list[str]:
+        keys: list[str] = []
+        for page in self.s3.get_paginator("list_objects_v2").paginate(
+            Bucket=self.bucket, Prefix=prefix
+        ):
+            keys.extend(o["Key"] for o in page.get("Contents", []))
+        return sorted(keys)
 
 
 def object_store() -> LocalStore | R2Store | None:

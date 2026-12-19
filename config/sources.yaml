@@ -130,3 +130,20 @@ sources:
     notes: >-
       OS Downloads API; GeoPackage with md5 published in the listing (checked 2026-12-18).
       Attribution text from Doc/licence.txt in the download.
+
+  fidra_tfa:
+    name: Fidra / University of York - TFA in UK surface waters (Stanforth et al. 2026, Table S3)
+    url: https://doi.org/10.1039/d6em00715e
+    licence: CC BY 4.0 (article; Crossref lists CC BY 3.0)
+    attribution: >-
+      Stanforth, R. D. et al. (2026) National-scale monitoring reveals widespread
+      trifluoroacetic acid (TFA) contamination in UK surface waters. Environ. Sci.:
+      Processes Impacts, doi:10.1039/d6em00715e. CC BY. Sampling: PREMIER project
+      (IMI2 grant 875508); TFA analysis funded by Fidra.
+    review_by: 2027-06-01
+    polite_delay_s: 0
+    notes: >-
+      One-off seed from the article's supplementary information (Table S3, sample-level
+      data), uploaded by hand to R2 seed/fidra_tfa/ because the publisher site refuses
+      automated downloads. The SI PDF footer reads "© The Royal Society of Chemistry";
+      confirm the SI is covered by the article's CC BY licence (docs/DECISIONS.md).

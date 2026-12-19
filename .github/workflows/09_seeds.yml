@@ -1,0 +1,20 @@
+# One-off seeds, run by hand only (CLAUDE.md §6 A4). fidra_tfa_seed loads the
+# Fidra / University of York TFA survey (Stanforth et al. 2026, SI Table S3) from the
+# copy uploaded to R2 seed/fidra_tfa/. Rerunning is safe: unchanged rows are skipped.
+name: 09 seeds
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  fidra_tfa:
+    uses: ./.github/workflows/_run_agent.yml
+    with:
+      agent: fidra_tfa_seed
+      deadline_min: 5
+      timeout_min: 13
+    secrets: inherit

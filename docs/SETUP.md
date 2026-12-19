@@ -107,6 +107,10 @@ create issues (the workflows ask for `issues: write`).
    Rivers (about 19,300 rows, ~80 MB in Neon).
    **When A3 is first merged, run 00 setup again before this**, so that
    `sql/002_receptor_tracking.sql` is applied.
+6. **Actions → 09 seeds → Run workflow** (once): loads the Fidra / University of York
+   TFA survey samples for the pilot (62 samples) into `water_samples`, from the copy
+   of the paper's supplementary PDF in R2 under `seed/fidra_tfa/`. Run **00 setup**
+   first after A4 is merged, so `sql/003_water_samples_tracking.sql` is applied.
 
 ## Local development
 
