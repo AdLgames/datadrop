@@ -111,6 +111,13 @@ create issues (the workflows ask for `issues: write`).
    TFA survey samples for the pilot (62 samples) into `water_samples`, from the copy
    of the paper's supplementary PDF in R2 under `seed/fidra_tfa/`. Run **00 setup**
    first after A4 is merged, so `sql/003_water_samples_tracking.sql` is applied.
+7. **Actions → 03 weekly water → Run workflow**: pulls PFAS results (159 EA
+   determinands) for the pilot from the EA Water Quality Archive API into
+   `water_samples`. The first run backfills from 2003 one year at a time; if it stops
+   at its 20-minute deadline, run it again (or wait for Tuesday 03:43 UTC) and it
+   resumes. After that each weekly run re-reads the last 120 days. A5 adds no
+   migration, so 00 setup is not needed again for it. Run **09 seeds** once more as
+   well: it gives the 62 Fidra TFA samples the EA determinand code (2872).
 
 ## Local development
 

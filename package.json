@@ -11,7 +11,8 @@
     "watcher": "uv run python -m agents.ea_daily_watcher",
     "landfills": "uv run python -m agents.ea_landfills",
     "receptors": "uv run python -m agents.receptor_zones",
-    "tfa_seed": "uv run python -m agents.fidra_tfa_seed"
+    "tfa_seed": "uv run python -m agents.fidra_tfa_seed",
+    "water_quality": "uv run python -m agents.ea_water_quality"
   },
   "dependencies": {
     "@neon/config": "^1.18.0",

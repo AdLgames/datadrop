@@ -422,7 +422,9 @@ position per site, all points inside the UK.
   `value_ng_l` = the LOD, 37.4 ng/L (paper §2.2; LOQ 74.9 ng/L, and quantified values
   under it get `attrs.below_loq`). The study's imputed value for <LOD samples is kept in
   `attrs.imputed_ng_l` only: it is a model estimate, not a measurement.
-- `determinand` = `TFA`; `determinand_code` stays NULL until A5 resolves the EA code.
+- `determinand` = `TFA`; `determinand_code` = `2872`, the EA code for trifluoroacetic
+  acid (set in A5, so the two sources join on the code; the next 09 seeds run rewrites
+  the 62 rows once).
 - Geometry: the published WGS84 point.
 
 ### Migration 003
@@ -439,3 +441,123 @@ rows. `water_samples` is 192 kB.
 
 ### Schedule
 `09 seeds` workflow, `workflow_dispatch` only (a one-off), deadline 5, timeout 13.
+
+## A5 ea_water_quality (2026-12-19)
+
+### API (checked live 2026-12-19; answers open question 1)
+- The old Water Quality Archive API was retired. The new one is the **Water Quality
+  Explorer / Archive API v1.3.1** at `https://environment.data.gov.uk/water-quality`
+  (OpenAPI at `/water-quality/api/swagger`). No key, no auth header.
+- Endpoints used: `GET /codelist/determinand` (JSON-LD, `limit` ≤ 250, `skip`; the
+  `prefLabel` filter is a contains search on the preferred label only) and
+  `POST /data/observation`, which takes a GeoJSON Polygon/MultiPolygon (lon/lat) as the
+  body and `determinand`, `dateFrom`, `dateTo`, `skip`, `limit` as query parameters.
+- Format by content negotiation: `Accept: application/x-jsonlines` allows `limit` up to
+  2,500 (JSON-LD only 250). The response carries `x-total-items`, `x-page-skip`,
+  `x-page-limit` and `content-crs`. We send `Accept-Crs: 27700` and check `content-crs`
+  so eastings/northings are never read as lon/lat.
+- Limits found by trial, none documented:
+  - a multi-point query over more than one year answers **400 "maximum temporal range
+    is 1 year"**, so the agent walks 365-day windows;
+  - 159 comma-separated determinand codes in the query string (794 chars) answer **502**;
+    120 codes (599 chars) work. Codes go in chunks of ≤ 450 chars (2 chunks today);
+  - the codelist answers **429** at 0.8 s spacing and still does at 2 s with a 1 s
+    backoff. `sources.yaml` now allows per-source `retry_base_s` and `max_attempts`; this
+    source uses 2 s between calls, a 5 s backoff base and 7 attempts. `Retry-After` is
+    honoured when sent.
+- The spec's spacing (0.8 s) is a minimum; 2 s is used for every call.
+
+### Polygon query instead of per-point
+The spec says list the sampling points in scope, then query each point. The live API
+takes a polygon, so one query per (year window, code chunk, page) covers the whole pilot:
+about 50 calls for the full 2003–2026 backfill instead of several thousand per-point
+calls. The polygon is the pilot scope (the buffered LA union from `scope_areas`)
+simplified by 250 m to keep the request body small (208 vertices, 4.5 kB). Every record
+is then clipped locally against the exact buffered polygon, like the other agents; the
+number dropped is recorded per window so the drift check stays exact.
+
+### Determinands
+- Matching rules live in `config/determinands.yaml`:
+  - `label_patterns` (case-insensitive, on label and alt label): perfluoro,
+    fluorotelomer, trifluoroacet, GenX, HFPO;
+  - `acronym_patterns` (case-sensitive, not inside a longer word): PFOS, PFOA, PFHxS,
+    PFNA, PFBS, PFAS, TFA. Case-insensitive "TFA" matched "Intact faeces"
+    (`IntactFaeces`), hence case-sensitive with word boundaries;
+  - `include_codes`: PFAS the patterns miss: 2871 trifluoromethanesulfonic acid, 2979
+    DPOSA, and F-53B / 9Cl-PF3ONS variants (2906, 2918, 2982, 2993);
+  - `exclude_codes`: 9154 Intact faeces, as a belt-and-braces guard.
+- 159 determinands resolve from the 8,082-entry codelist today; the list is in
+  `resolved:` in the same file (made with `--resolve-determinands`) so it can be
+  reviewed in git.
+- At run time the resolved set is cached in `sync_state` (`ea_water_quality:determinands`)
+  and re-resolved when older than 30 days or when the rules change. If the codelist
+  cannot be read, the run carries on with the cached set (or the yaml snapshot) and
+  records `determinands_stale`. Added or removed codes are recorded in the run detail.
+- When the code set changes, the observation backfill restarts from `backfill_from`, so
+  a newly matched determinand gets its history. Rows already loaded are skipped by hash.
+- The codelist refresh is 33 pages and, with the 429s, takes a few minutes once a month.
+
+### Keys, values, time
+- `source_record_id` = the observation's own id, shortened from its URL to
+  `point/sample/determinand` (e.g. `AN-HUMB7702/2094354/9276`). No hash fallback needed.
+- `result` is a string. `<`, `>`, `<=`, `~` are split off as the qualifier;
+  `result_value` is the number as reported, `unit` as reported, `attrs.result_reported`
+  the original string. `<` sets `is_below_lod` and `value_ng_l` holds the LOD.
+  Non-numeric results are kept with `result_value` NULL.
+- `value_ng_l` uses `ng_per_l` in `config/water_quality.yaml` (µg/L ×1,000, mg/L ×10⁶,
+  ...). Mass-per-mass units (sediment, biota) stay NULL: they are not ng/L.
+- `phenomenonTime` has no zone. EA samplers record UK local time, so it is read as
+  Europe/London and stored in UTC (summer samples move back one hour).
+- `medium` comes from `sampleMaterialType` via the ordered regex list `medium_rules`
+  (sediment, soil, sludge, leachate, trade_effluent, effluent, groundwater, river, canal,
+  lake, estuarine, sea, potable, biota, else `other`). The reported material is kept in
+  `attrs.sample_material`. Views must filter on `medium` and never mix media.
+- Geometry: the sampling point's easting/northing (EPSG:27700), stored as 4326.
+
+### Personal data
+The first live run showed that many groundwater sampling points are private boreholes,
+wells and springs named after the farm or house, often with the full postal address
+("… FARM, …, WHITBY YO22 …"), and their point type does not say "private". So
+`site_name` is an allowlist: it is kept only for point types matching
+`named_point_type_patterns` (`^FRESHWATER`, `^SALINE WATER`, water-company sewage
+discharges), and even then dropped if it has a postcode or matches the
+`personal_patterns` in `config/redaction.yaml` (now exposed as `looks_personal()` in
+`_common`). Groundwater, trade discharges and every other type get NULL. `site_code` and
+the coordinates are kept: they are the EA's public sampling-point ids and positions,
+needed for the analysis, and the name can always be looked up from the EA by code if
+a reviewer needs it.
+
+### attrs kept small
+`attrs` holds only `qualifier`, `sample_material`, `sampling_purpose`, `point_type`, and
+`result_reported` when the result was not a number. Site-level fields (area, sub-area,
+status) are one call away by `site_code`, and the coordinates are in `geom` (they are
+still part of `content_hash`, so a moved point is rewritten). The first live run, with
+everything in `attrs`, put 688 bytes per row on disk.
+
+### Backfill, lookback, drift
+- First runs backfill from 2003-01-01, one year window at a time, resuming from the
+  checkpoint `window|chunk|skip` (committed with each page). Once the end is reached,
+  later runs start at today − 120 days, so late-loaded or corrected results are picked
+  up; unchanged rows are skipped by hash.
+- Drift (incremental, §4.2): the source total (sum of `x-total-items` for the windows
+  read in this pass, less the records dropped by the local clip) against the DB count
+  for the same period. Zero new rows is not a warning.
+
+### Volume and storage
+Live local run against the pilot (27 LADs), 2026-12-19:
+- Full backfill 2003-01-01 → 2026-12-19: **72,221 observations**, 679 sampling points
+  (349 with a name kept), in about 7 minutes plus about 4 minutes for the monthly
+  codelist refresh, so it fits in one 20-minute run (it would resume if not). About 40
+  HTTP 429s along the way, all absorbed by the retries.
+- By medium: groundwater 38,794, river 29,766, biota 1,373, estuarine 1,174, lake 529,
+  effluent 300, trade effluent 180, other 94, sea 11. 86% of results are below the LOD.
+  All water results are in µg/L (converted to ng/L); biota is µg/kg (`value_ng_l` NULL).
+- Most rows are recent: 2021 3,273; 2022 6,726; 2023 7,473; 2024 15,844; 2025 17,398;
+  2026 15,921. Before 2021 there are 0–1,050 a year.
+- Second run: starts at today − 120 days, reads 3,033 records, writes 0, in 4 seconds.
+  Source total = DB total in both runs (no drift); nothing was dropped by the local clip.
+- **Storage:** `water_samples` 56 MB (37 MB table + 19 MB indexes, about 520 bytes a
+  row); 69 MB before `attrs` was trimmed. Pilot total in Neon is now about 150 MB.
+  National coverage would be several times this; revisit (drop the biota or pre-2010
+  rows, or move old years to R2 Parquet) before going national.
+- Weekly growth: roughly 300–400 rows (15–20k a year in the pilot), about 10 MB a year.

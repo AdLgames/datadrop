@@ -1,0 +1,85 @@
+{
+ "@context": "https://environment.data.gov.uk/water-quality/context/wqa_codelist_context.json-ld",
+ "@type": "hydra:Collection",
+ "totalItems": 17,
+ "view": {
+  "first": "http://environment.data.gov.uk/water-quality/codelist/determinand?limit=250&skip=0",
+  "last": "http://environment.data.gov.uk/water-quality/codelist/determinand?limit=250&skip=250",
+  "next": "http://environment.data.gov.uk/water-quality/codelist/determinand?limit=250&skip=250",
+  "previous": null
+ },
+ "member": [
+  {
+   "@id": "_:determinand#1178",
+   "@type": [
+    "skos:Concept"
+   ],
+   "notation": "1178",
+   "prefLabel": "3-Chloro-4-fluoroaniline",
+   "altLabel": "3....Aniline"
+  },
+  {
+   "@id": "_:determinand#2871",
+   "@type": [
+    "skos:Concept"
+   ],
+   "notation": "2871",
+   "prefLabel": "Trifluoromethanesulfonic acid",
+   "altLabel": "TFMS"
+  },
+  {
+   "@id": "_:determinand#2872",
+   "@type": [
+    "skos:Concept"
+   ],
+   "notation": "2872",
+   "prefLabel": "Trifluoroacetic acid",
+   "altLabel": "TFA"
+  },
+  {
+   "@id": "_:determinand#2878",
+   "@type": [
+    "skos:Concept"
+   ],
+   "notation": "2878",
+   "prefLabel": "Difluoroacetic acid",
+   "altLabel": "DFA"
+  },
+  {
+   "@id": "_:determinand#2893",
+   "@type": [
+    "skos:Concept"
+   ],
+   "notation": "2893",
+   "prefLabel": "Perfluorohexanesulfonic acid (Total)",
+   "altLabel": "PFHxS (T)"
+  },
+  {
+   "@id": "_:determinand#2905",
+   "@type": [
+    "skos:Concept"
+   ],
+   "notation": "2905",
+   "prefLabel": "Hexafluoropropylene oxide dimer acid (Gen X): wet wt",
+   "altLabel": "HFPO-DA ww"
+  },
+  {
+   "@id": "_:determinand#2958",
+   "@type": [
+    "skos:Concept"
+   ],
+   "notation": "2958",
+   "prefLabel": "Perfluorooctanesulfonic acid (total)",
+   "altLabel": "PFOS (T)"
+  },
+  {
+   "@id": "_:determinand#2959",
+   "@type": [
+    "skos:Concept"
+   ],
+   "notation": "2959",
+   "prefLabel": "Perfluorooctanesulfonic acid (linear)",
+   "altLabel": "PFOS (L)"
+  }
+ ]
+}
