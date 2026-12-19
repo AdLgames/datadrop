@@ -1,0 +1,66 @@
+# A5 ea_water_quality (CLAUDE.md §6). Checked live 2026-12-19 against the Water
+# Quality Archive API v1.3.1 (https://environment.data.gov.uk/water-quality/api-docs,
+# OpenAPI at /water-quality/api/swagger). No authentication.
+#
+# Observations: POST /data/observation with the scope polygon (GeoJSON, lon/lat) as
+# the body, `determinand` (comma list), dateFrom/dateTo, skip/limit;
+# Accept: application/x-jsonlines (max 2,500 per page; the x-total-items header gives
+# the total). Limits found live:
+#   - a multi-point query may span at most 1 year (HTTP 400 otherwise)
+#   - a long query string fails with 502 (159 codes = 794 chars failed, 120 codes =
+#     599 chars worked), so codes are sent in chunks of <= max_codes_chars
+#   - 0.8 s between calls hit 429 on the codelist; polite_delay_s is 2 s (sources.yaml)
+
+api: https://environment.data.gov.uk/water-quality
+page_limit: 2500
+max_codes_chars: 450
+# the scope polygon is simplified before it is sent (body size); points are then
+# clipped locally to the exact scope polygon, as in every other agent
+query_simplify_m: 250
+
+# first backfill window; the archive has no PFAS results in the pilot before 2003
+backfill_from: "2003-01-01"
+# after the backfill, each run re-reads this many days before its last end date:
+# lab results and corrections arrive weeks after sampling
+lookback_days: 120
+
+# phenomenonTime has no zone; it is UK clock time
+local_tz: Europe/London
+
+# unit label -> factor to ng/L. Units not listed (per kg: sediment, biota) leave
+# value_ng_l NULL; result_value and unit are always kept as reported.
+ng_per_l:
+  NANOGRAM PER LITRE: 1
+  MICROGRAM PER LITRE: 1000
+  Nanogram per millilitre: 1000
+  MILLIGRAM PER LITRE: 1000000
+  GRAM PER LITRE: 1000000000
+
+# sampleMaterialType label -> medium; first matching regex (case-insensitive) wins.
+# Analysis views must not mix media (CLAUDE.md §6 A5).
+medium_rules:
+  - ['SEDIMENT', sediment]
+  - ['SOIL', soil]
+  - ['SLUDGE', sludge]
+  - ['LEACHATE', leachate]
+  - ['TRADE EFFLUENT', trade_effluent]
+  - ['SEWAGE EFFLUENT|STORM|SEWAGE', effluent]
+  - ['GROUNDWATER|MINEWATER', groundwater]
+  - ['RIVER|RUNNING SURFACE', river]
+  - ['CANAL', canal]
+  - ['POND|LAKE|RESERVOIR', lake]
+  - ['ESTUAR', estuarine]
+  - ['SEA WATER|SALINE', sea]
+  - ['POTABLE', potable]
+  - [' - (WHOLE ANIMAL|MUSCLE|LIVER|KIDNEY|GILL|TISSUE|EGG|BLOOD)', biota]
+default_medium: other
+
+# site_name is kept only for these sampling-point types (surface waters and water-company
+# discharges). Groundwater points are mostly private boreholes named after the farm or
+# house, often with its address, so their names are dropped (site_code stays). Names
+# with a postcode or matching the personal patterns in config/redaction.yaml ("Mr",
+# "t/a", ...) are dropped whatever the type.
+named_point_type_patterns:
+  - '^FRESHWATER'
+  - '^SALINE WATER'
+  - '^SEWAGE DISCHARGES .*WATER COMPANY'

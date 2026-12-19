@@ -18,6 +18,9 @@ table_start: "Table S3:"
 table_end: "Table S4:"
 
 determinand: TFA
+# the EA Water Quality Archive code for trifluoroacetic acid (A5), so views can join
+# the two sources on determinand_code
+determinand_code: "2872"
 unit: ng/L
 # Paper §2.2: LOD 37.4 ng/L (SD of 8 replicates at 100 ng/L x Grubbs t), LOQ 74.9 ng/L.
 lod_ng_l: 37.4

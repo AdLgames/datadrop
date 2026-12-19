@@ -109,6 +109,7 @@ def test_transform_values_dates_and_lod():
     assert york["site_name"] == "River Derwent" and york["site_code"] == "UK_Y_11"
     assert york["attrs"]["river_name_reported"] == "River Derwent York"
     assert {r["determinand"] for r in rows.values()} == {"TFA"}
+    assert {r["determinand_code"] for r in rows.values()} == {"2872"}
     assert {r["unit"] for r in rows.values()} == {"ng/L"}
     assert {r["medium"] for r in rows.values()} == {"river"}
     # quantified but under the LOQ (74.9 ng/L) is flagged, the rest is not

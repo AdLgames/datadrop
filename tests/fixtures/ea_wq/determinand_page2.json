@@ -1,0 +1,94 @@
+{
+ "@context": "https://environment.data.gov.uk/water-quality/context/wqa_codelist_context.json-ld",
+ "@type": "hydra:Collection",
+ "totalItems": 17,
+ "view": {
+  "first": "http://environment.data.gov.uk/water-quality/codelist/determinand?limit=250&skip=0",
+  "last": "http://environment.data.gov.uk/water-quality/codelist/determinand?limit=250&skip=250",
+  "next": null,
+  "previous": "http://environment.data.gov.uk/water-quality/codelist/determinand?limit=250&skip=0"
+ },
+ "member": [
+  {
+   "@id": "_:determinand#2960",
+   "@type": [
+    "skos:Concept"
+   ],
+   "notation": "2960",
+   "prefLabel": "Perfluorooctanesulfonic acid (branched)",
+   "altLabel": "PFOS (B)"
+  },
+  {
+   "@id": "_:determinand#2972",
+   "@type": [
+    "skos:Concept"
+   ],
+   "notation": "2972",
+   "prefLabel": "Perfluorobutanesulfonic acid",
+   "altLabel": "PFBS"
+  },
+  {
+   "@id": "_:determinand#2982",
+   "@type": [
+    "skos:Concept"
+   ],
+   "notation": "2982",
+   "prefLabel": "9-chlorohexadecafluoro-3-oxanonane-1-sulfonic acid",
+   "altLabel": "9Cl-PF3ONS"
+  },
+  {
+   "@id": "_:determinand#2995",
+   "@type": [
+    "skos:Concept"
+   ],
+   "notation": "2995",
+   "prefLabel": "Perfluorobutanoic acid",
+   "altLabel": "PFBA"
+  },
+  {
+   "@id": "_:determinand#4709",
+   "@type": [
+    "skos:Concept"
+   ],
+   "notation": "4709",
+   "prefLabel": "Dichlorodifluoromethane",
+   "altLabel": "DiClDiFMetha"
+  },
+  {
+   "@id": "_:determinand#8888",
+   "@type": [
+    "skos:Concept"
+   ],
+   "notation": "8888",
+   "prefLabel": "Perfluorohexanoic acid",
+   "altLabel": "PFhexncAcid"
+  },
+  {
+   "@id": "_:determinand#8890",
+   "@type": [
+    "skos:Concept"
+   ],
+   "notation": "8890",
+   "prefLabel": "Perfluorooctanoic acid",
+   "altLabel": "PFoctncAcid"
+  },
+  {
+   "@id": "_:determinand#9154",
+   "@type": [
+    "skos:Concept"
+   ],
+   "notation": "9154",
+   "prefLabel": "Intact faeces",
+   "altLabel": "IntactFaeces"
+  },
+  {
+   "@id": "_:determinand#9276",
+   "@type": [
+    "skos:Concept"
+   ],
+   "notation": "9276",
+   "prefLabel": "Perfluorooctylsulphonate anion",
+   "altLabel": "PFOS"
+  }
+ ]
+}

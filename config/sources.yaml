@@ -147,3 +147,18 @@ sources:
       data), uploaded by hand to R2 seed/fidra_tfa/ because the publisher site refuses
       automated downloads. The SI PDF footer reads "© The Royal Society of Chemistry";
       confirm the SI is covered by the article's CC BY licence (docs/DECISIONS.md).
+
+  ea_water_quality:
+    name: Environment Agency - Water Quality Archive (Water Quality Explorer API)
+    url: https://environment.data.gov.uk/water-quality/api-docs
+    licence: Open Government Licence v3.0
+    attribution: Contains Environment Agency information © Environment Agency and/or database right
+    review_by: 2027-12-01
+    polite_delay_s: 2.0
+    # 429s come in bursts with no Retry-After: back off 5, 10, 20, 40, 60 s (max) before
+    # giving up
+    retry_base_s: 5
+    max_attempts: 7
+    notes: >-
+      API v1.3.1 (OpenAPI at /water-quality/api/swagger, checked 2026-12-19). No key.
+      0.8 s between requests hit HTTP 429 on the codelist; 2 s did not.

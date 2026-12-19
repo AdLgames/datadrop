@@ -766,14 +766,17 @@ class Http:
         *,
         polite_delay_s: float | None = None,
         timeout: float = 60.0,
-        max_attempts: int = 5,
+        max_attempts: int | None = None,
+        retry_base_s: float | None = None,
         sleep: Callable[[float], None] = time.sleep,
         transport: httpx.BaseTransport | None = None,
     ):
+        # per-source overrides in sources.yaml: polite_delay_s, max_attempts, retry_base_s
+        src = source_config(source_id) if source_id else {}
         if polite_delay_s is None:
-            polite_delay_s = (
-                float(source_config(source_id).get("polite_delay_s", 0)) if source_id else 0.0
-            )
+            polite_delay_s = float(src.get("polite_delay_s", 0))
+        max_attempts = max_attempts or int(src.get("max_attempts", 5))
+        retry_base_s = retry_base_s or float(src.get("retry_base_s", 1.0))
         self.polite_delay_s = polite_delay_s
         self._sleep = sleep
         self._last = 0.0
@@ -785,7 +788,7 @@ class Http:
         )
         self._retrying = tenacity.Retrying(
             retry=tenacity.retry_if_exception_type((RetryableStatus, httpx.TransportError)),
-            wait=_wait_retry_after_or_backoff(),
+            wait=_wait_retry_after_or_backoff(base=retry_base_s),
             stop=tenacity.stop_after_attempt(max_attempts),
             sleep=sleep,
             reraise=True,
@@ -1280,6 +1283,14 @@ def _redaction() -> dict[str, Any]:
         "signoffs": tuple(s.casefold() for s in c.get("signature_openers", [])),
         "contact_prefixes": tuple(s.casefold() for s in c.get("contact_line_prefixes", [])),
     }
+
+
+def looks_personal(text: str | None) -> bool:
+    """True if `text` matches a personal pattern ("Mr", "t/a", "executors of", ...)."""
+    if not text:
+        return False
+    clean = re.sub(r"\s+", " ", str(text))
+    return any(p.search(clean) for p in _redaction()["personal"])
 
 
 def redact_operator(name: str | None) -> str | None:

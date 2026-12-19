@@ -1,0 +1,516 @@
+# PFAS determinands for A5 ea_water_quality (CLAUDE.md §6 A5). The agent resolves
+# codes from the live EA codelist (GET /codelist/determinand, ~8,100 entries) with the
+# rules below, caches them in sync_state for 30 days, and re-resolves monthly.
+# `resolved` is a reviewed snapshot (python -m agents.ea_water_quality
+# --resolve-determinands); the agent only falls back to it if the codelist is down.
+#
+# A determinand is PFAS if its code is in include_codes, or it is not in exclude_codes
+# and its prefLabel or altLabel contains a label pattern (case-insensitive) or an
+# acronym (case-sensitive, not inside a longer word).
+
+label_patterns:          # spec patterns (long forms)
+  - perfluoro
+  - fluorotelomer
+  - trifluoroacet
+  - GenX
+  - HFPO
+
+acronym_patterns:        # spec patterns (acronyms)
+  - PFOS
+  - PFOA
+  - PFHxS
+  - PFNA
+  - PFBS
+  - PFAS
+  - TFA
+
+include_codes:           # PFAS the patterns miss (checked 2026-12-19)
+  "2871": Trifluoromethanesulfonic acid (TFMS), ultra-short-chain PFAS
+  "2906": F-53B major (6:2 Cl-PFESA), wet weight
+  "2918": F-53B minor (8:2 Cl-PFESA), wet weight
+  "2979": DPOSA (perfluorooctane sulfonamide amine oxide)
+  "2982": 9Cl-PF3ONS (F-53B major)
+  "2993": 11Cl-PF3OUdS (F-53B minor)
+
+exclude_codes:           # matched by a pattern but not PFAS
+  "9154": Intact faeces (altLabel "IntactFaeces" contains "tFa")
+
+# resolved from the live codelist on 2026-12-19: 159 determinands
+resolved:
+- code: '2778'
+  label: Sodium 8-chloroperfluoro-1-octanesulfonate
+  alt: 8Cl-PFOS
+- code: '2779'
+  label: Perfluoro (2-ethoxyethane) sulfonic acid
+  alt: PFEESA
+- code: '2780'
+  label: 10:2 Fluorotelomer sulfonic acid
+  alt: 10:2 FTSA
+- code: '2840'
+  label: Potassium perfluoro-1-dodecanesulfonate
+  alt: PFDoDS
+- code: '2841'
+  label: 6:2 Fluorotelomer sulfonamide amine oxide (6:2 FTNO) (Capstone A)
+  alt: NNOx-6:2FOSA
+- code: '2858'
+  label: Perfluoropropanoic acid
+  alt: PFPrA
+- code: '2859'
+  label: Perfluorohexanesulphonic acid - linear
+  alt: PFHxSA-L WW
+- code: '2860'
+  label: Perfluorohexanesulphonic acid - branched
+  alt: PFHxSA-Br WW
+- code: '2861'
+  label: Perfluorooctanesulphanoate - linear
+  alt: PFOS-L
+- code: '2862'
+  label: Perfluorooctanesulphanoate - branched
+  alt: PFOS-Br
+- code: '2863'
+  label: 2-(N-Ethylperfluorooctanesulfonamido)acetic acid - linear
+  alt: N-EtFOSAA-L
+- code: '2864'
+  label: 2-(N-Ethylperfluorooctanesulfonamido)acetic acid - branched
+  alt: N-EtFOSAA-Br
+- code: '2865'
+  label: 2-(N-Methylperfluorooctanesulfonamido)acetic acid - linear
+  alt: N-MeFOSAA-L
+- code: '2866'
+  label: 2-(N-Methylperfluorooctanesulfonamido)acetic acid - branched
+  alt: N-MeFOSAA-Br
+- code: '2871'
+  label: Trifluoromethanesulfonic acid
+  alt: TFMS
+- code: '2872'
+  label: Trifluoroacetic acid
+  alt: TFA
+- code: '2873'
+  label: Perfluoropropanesulfonic acid
+  alt: PFPrS
+- code: '2874'
+  label: Perfluorohexane sulfonamido amine
+  alt: N-AP-FHxSA
+- code: '2875'
+  label: Perfluoroethanesulfonic acid
+  alt: PFEtS
+- code: '2879'
+  label: 8:8 Perfluorophosphinic acid
+  alt: 8:8 PFPi
+- code: '2880'
+  label: 8:2 Fluorotelomer phosphate diester
+  alt: 8:2 diPAP
+- code: '2881'
+  label: 8:2 Fluorotelomer carboxylic acid
+  alt: 8:2 FTCA
+- code: '2882'
+  label: 6:8 Perfluorophosphinic acid
+  alt: 6:8 PFPi
+- code: '2883'
+  label: 6:6 Perfluorophosphinic acid
+  alt: 6:6 PFPi
+- code: '2884'
+  label: 6:2/8:2 Fluorotelomer phosphate diester
+  alt: 6/8:2 diPAP
+- code: '2885'
+  label: 6:2 Fluorotelomer carboxylic acid (2-Perfluorohexyl Ethanoic Acid)
+  alt: PFHxEA
+- code: '2886'
+  label: 5:3 Fluorotelomer betaine
+  alt: 5:3 FTB
+- code: '2887'
+  label: 5:1:2 Fluorotelomer betaine
+  alt: 5:1:2 FTB
+- code: '2888'
+  label: 2H-Perfluoro-2-decenoic acid
+  alt: 8:2 FTUCA
+- code: '2889'
+  label: 10:2 Fluorotelomer carboxylic acid
+  alt: 10:2 FTCA
+- code: '2890'
+  label: (Perfluorohexanesulfonyl)[3-(trimethylazaniumyl)propyl]azanide
+  alt: N-TAmP-FHxSA
+- code: '2891'
+  label: 2-(N-Methylperfluorooctanesulfonamido)acetic acid (Total)
+  alt: MeFOSAA (T)
+- code: '2892'
+  label: 2-(N-Ethylperfluorooctanesulfonamido)acetic acid (Total)
+  alt: EtFOSAA (T)
+- code: '2893'
+  label: Perfluorohexanesulfonic acid (Total)
+  alt: PFHxS (T)
+- code: '2901'
+  label: 'Perfluorononanesulfonic acid: wet wt'
+  alt: PFNS ww
+- code: '2902'
+  label: 'Perfluorohexanesulfonamide: wet wt'
+  alt: FHxSA ww
+- code: '2903'
+  label: 'Perfluorobutylsulfonamide (perfluorobutane sulfonamide) : wet wt'
+  alt: FBSA ww
+- code: '2904'
+  label: 'Perfluoro(perfluoroethyl)cyclohexanesulfonic acid: wet wt'
+  alt: PFecHS ww
+- code: '2905'
+  label: 'Hexafluoropropylene oxide dimer acid (Gen X): wet wt'
+  alt: HFPO-DA ww
+- code: '2906'
+  label: '9-chlorohexadecafluoro-3-oxanonane-1-sulfonic acid (F-53B Major): WW'
+  alt: 6:2ClPFESAww
+- code: '2907'
+  label: '8:8 Perfluorophosphinic acid: wet wt'
+  alt: 8:8 PFPi ww
+- code: '2908'
+  label: '8:2 Fluorotelomer sulfonic acid: wet wt'
+  alt: 8:2 FTSA ww
+- code: '2909'
+  label: '6:8 Perfluorophosphinic acid: wet wt'
+  alt: 6:8 PFPi ww
+- code: '2910'
+  label: '6:6 Perfluorophosphinic acid: wet wt'
+  alt: 6:6 PFPi ww
+- code: '2911'
+  label: '4:2 Fluorotelomer sulfonic acid: wet wt'
+  alt: 4:2 FTSA ww
+- code: '2912'
+  label: '4,8-Dioxa-3H-perfluorononanoic acid (ADONA) : wet wt'
+  alt: ADONA ww
+- code: '2913'
+  label: '3-Perfluoroheptylpropanoic acid: wet wt'
+  alt: 7:3 FTCA ww
+- code: '2914'
+  label: '3:3 Fluorotelomer carboxylic acid: wet wt'
+  alt: 3:3 FTCA ww
+- code: '2915'
+  label: '2H,2H,3H,3H-Perfluorooctanoic acid: wet wt'
+  alt: 5:3 FTCA ww
+- code: '2916'
+  label: '2-(N-Methylperfluorooctanesulfonamido)acetic acid: wet wt'
+  alt: NMeFOSAA ww
+- code: '2917'
+  label: '2-(N-Ethylperfluorooctanesulfonamido)acetic acid: wet wt'
+  alt: NEtFOSAA ww
+- code: '2918'
+  label: '11-chloroeicosafluoro-3-oxaundecane-1-sulfonic acid (F-53B Minor): WW'
+  alt: 8:2ClPFESAww
+- code: '2921'
+  label: Perfluoro-3-methoxypropanoic acid
+  alt: PFMOPrA
+- code: '2922'
+  label: Perfluoro-3,6-dioxaheptanoic acid
+  alt: NFDHA
+- code: '2923'
+  label: Perfluoro(4-methoxybutanoic) acid
+  alt: PFMOBA
+- code: '2924'
+  label: Perfluoro(2-ethoxyethane)sulfonic acid
+  alt: PFEESA
+- code: '2925'
+  label: 3-Perfluoroheptylpropanoic acid
+  alt: 7:3 FTCA
+- code: '2926'
+  label: 3:3 Fluorotelomer carboxylic acid
+  alt: 3:3 FTCA
+- code: '2942'
+  label: 2-(N-Ethylperfluorooctanesulfonamido)acetic acid (B)
+  alt: EtFOSAA-B
+- code: '2943'
+  label: 2-(N-Methylperfluorooctanesulfonamido)acetic acid (B)
+  alt: MeFOSAA-B
+- code: '2944'
+  label: Perfluorohexanesulfonic acid (B)
+  alt: PFHxS-B
+- code: '2953'
+  label: Perfluoroundecane sulfonic acid
+  alt: PFUnDS
+- code: '2954'
+  label: Perfluorotripropylamine
+  alt: PFTrPA
+- code: '2955'
+  label: Perfluorotridecanoic acid
+  alt: PFTrDA
+- code: '2956'
+  label: Perfluorotridecane sulfonic acid
+  alt: PFTrDS
+- code: '2957'
+  label: Perfluoropentanesulfonic acid
+  alt: PFPeS
+- code: '2958'
+  label: Perfluorooctanesulfonic acid (total)
+  alt: PFOS (T)
+- code: '2959'
+  label: Perfluorooctanesulfonic acid (linear)
+  alt: PFOS (L)
+- code: '2960'
+  label: Perfluorooctanesulfonic acid (branched)
+  alt: PFOS (B)
+- code: '2961'
+  label: Perfluorooctanesulfonamide
+  alt: FOSA
+- code: '2962'
+  label: Perfluorooctadecanoic acid
+  alt: PFODA
+- code: '2963'
+  label: Perfluorononanesulfonic acid
+  alt: PFNS
+- code: '2964'
+  label: Perfluorohexanesulfonic acid (L)
+  alt: PFHxS-L
+- code: '2965'
+  label: Perfluorohexanesulfonamide
+  alt: PFHxSA
+- code: '2966'
+  label: Perfluorohexadecanoic acid
+  alt: PFHxDA
+- code: '2967'
+  label: Perfluoroheptanesulfonic acid
+  alt: PFHpS
+- code: '2968'
+  label: Perfluorododecane sulfonic acid
+  alt: PFDoS
+- code: '2969'
+  label: Perfluorodecanesulfonic acid
+  alt: PFDS
+- code: '2970'
+  label: Perfluorobutylsulfonamide (perfluorobutane sulfonamide)
+  alt: FBSA
+- code: '2971'
+  label: Perfluorobutylethlyene
+  alt: PFBE
+- code: '2972'
+  label: Perfluorobutanesulfonic acid
+  alt: PFBS
+- code: '2973'
+  label: Perfluoro-4-ethylcyclohexanesulfonic acid
+  alt: PFecHS
+- code: '2974'
+  label: Perfluoro-3,6-Dioxaoctanoic acid
+  alt: PFDOxOA
+- code: '2975'
+  label: N-methylperfluorooctanesulfonamide
+  alt: N-MeFOSA
+- code: '2976'
+  label: N-Methyl-N-(2-hydroxyethyl)perfluorooctanesulfonamide
+  alt: MeFOSE
+- code: '2977'
+  label: N-Ethylperfluorooctanesulfonamide
+  alt: EtFOSA
+- code: '2978'
+  label: N-Ethyl-N-(2-hydroxyethyl)perfluorooctanesulfonamide
+  alt: EtFOSE
+- code: '2979'
+  label: N-[3-(Dimethylamino)propyl]- tridecafluorooctanesulfonamide N-oxide
+  alt: DPOSA
+- code: '2980'
+  label: Hexafluoropropylene oxide trimer acid
+  alt: HFPO-TA
+- code: '2981'
+  label: Hexafluoropropylene oxide dimer acid (Gen X)
+  alt: HFPO-DA
+- code: '2982'
+  label: 9-chlorohexadecafluoro-3-oxanonane-1-sulfonic acid
+  alt: 9Cl-PF3ONS
+- code: '2983'
+  label: 8:2 Fluorotelomer sulfonic acid
+  alt: 8:2 FTSA
+- code: '2984'
+  label: 6:2 Fluorotelomer sulfonic acid
+  alt: 6:2 FTSA
+- code: '2985'
+  label: 6:2 Fluorotelomer sulfonamide betaine
+  alt: 6:2 FtSAB
+- code: '2986'
+  label: 6:2 Fluorotelomer phosphate diester
+  alt: 6:2 diPAP
+- code: '2987'
+  label: 4:2 Fluorotelomer sulfonic acid
+  alt: 4:2 FTSA
+- code: '2988'
+  label: 4,8-Dioxa-3H-perfluorononanoic acid (ADONA)
+  alt: ADONA
+- code: '2989'
+  label: 2H,2H,3H,3H-Perfluorooctanoic acid
+  alt: 5:3 FTCA
+- code: '2990'
+  label: 2-(N-Methylperfluorooctanesulfonamido)acetic acid (L)
+  alt: MeFOSAA-L
+- code: '2991'
+  label: 2-(N-Ethylperfluorooctanesulfonamido)acetic acid (L)
+  alt: EtFOSAA-L
+- code: '2992'
+  label: 1H,1H,2H,2H-Perfluoroctyl Methacrylate
+  alt: PFOM
+- code: '2993'
+  label: 11-chloroeicosafluoro-3-oxaundecane-1-sulfonic acid (F-53B Minor)
+  alt: 11Cl-PF3OUdS
+- code: '2994'
+  label: 10:2 Fluorotelomer sulfonic acid
+  alt: 10:2 FTSA
+- code: '2995'
+  label: Perfluorobutanoic acid
+  alt: PFBA
+- code: '2998'
+  label: '1H,1H,2H,2H-perfluorooctane sulfonic acid : wet wt'
+  alt: 6:2 FTS
+- code: '3003'
+  label: 'Perfluoroundecanoic acid : wet wt'
+  alt: PFUnDA ww
+- code: '3005'
+  label: 'Perfluorotridecanoic acid : wet wt'
+  alt: PFTrDA ww
+- code: '3006'
+  label: 'Perfluorotetradecanoic acid : wet wt'
+  alt: PFTeDA ww
+- code: '3011'
+  label: 'Perfluoropentanoic acid : wet wt'
+  alt: PFPeA ww
+- code: '3012'
+  label: 'Perfluoropentane sulphonic acid : wet wt'
+  alt: PFPeSA ww
+- code: '3014'
+  label: 'Perfluorooctane sulphonamide : wet wt'
+  alt: PFOcSu ww
+- code: '3015'
+  label: 'Perfluorononanoic acid : wet wt'
+  alt: PFNA ww
+- code: '3016'
+  label: 'Perfluorohexanoic acid : wet wt'
+  alt: PFHxA ww
+- code: '3029'
+  label: 'Perfluorohexanesulphonic acid : wet wt'
+  alt: PFHxSA ww
+- code: '3031'
+  label: 'Perfluoroheptanoic acid : wet wt'
+  alt: PFHpA ww
+- code: '3032'
+  label: 'Perfluoroheptanesulphonic acid : wet wt'
+  alt: PFHpSA ww
+- code: '3033'
+  label: 'Perfluorododecanoic acid : wet wt'
+  alt: PFDoDA ww
+- code: '3034'
+  label: 'Perfluorodecanoic acid : wet wt'
+  alt: PFDA ww
+- code: '3035'
+  label: 'Perfluorodecane sulphonic acid : wet wt'
+  alt: PFDSA ww
+- code: '3036'
+  label: 'Perfluorobutanoic acid : wet wt'
+  alt: PFBA ww
+- code: '3037'
+  label: 'Perfluorobutane sulfonic acid : wet wt'
+  alt: PFBSA ww
+- code: '3375'
+  label: 'Perfluorooctylsulphonate anion : Wet Wt'
+  alt: PFOS WW
+- code: '3376'
+  label: 'Perfluorooctanoic acid : Wet Wt'
+  alt: PFOA WW
+- code: '4844'
+  label: '10-2 Fluorotelomer olefin : Dry Wt'
+  alt: 10-FTOL DW
+- code: '4845'
+  label: '2-(N-ethylperfluorooctane sulfonamido) acetic acid : Dry Wt'
+  alt: N-EtFOSAA DW
+- code: '4846'
+  label: '2-(N-methylperfluorooctane sulfonamido) acetic acid : Dry Wt'
+  alt: N-MeFOSAA DW
+- code: '4847'
+  label: '4-2 Fluorotelomer alcohol : Dry Wt'
+  alt: 4-FTOH DW
+- code: '4848'
+  label: '4-2 Fluorotelomer olefin : Dry Wt'
+  alt: 4-FTOL DW
+- code: '4849'
+  label: '6-2 Fluorotelomer alcohol : Dry Wt'
+  alt: 6-FTOH DW
+- code: '4850'
+  label: '6-2 Fluorotelomer olefin : Dry Wt'
+  alt: 6-FTOL DW
+- code: '4851'
+  label: '8-2 Fluorotelomer alcohol : Dry Wt'
+  alt: 8-FTOH DW
+- code: '4852'
+  label: '8-2 Fluorotelomer olefin : Dry Wt'
+  alt: 8-FTOL DW
+- code: '4855'
+  label: 'Perfluorooctane sulphonamide : Dry Wt'
+  alt: PFOSA DW
+- code: '4856'
+  label: 'Perfluorooctane sulfonamido acetate : Dry Wt'
+  alt: FOSAA DW
+- code: '4857'
+  label: 'Perfluorohexane sulfonate : Dry Wt'
+  alt: PFHS DW
+- code: '4858'
+  label: 'Perfluorobutane sulfonate : Dry Wt'
+  alt: PFBS DW
+- code: '4863'
+  label: '10-2 Fluorotelomer alcohol : Dry Wt'
+  alt: 10-FTOH DW
+- code: '5871'
+  label: 'Perfluorotetradecanoic acid : Dry Wt'
+  alt: PFtetdncAcDW
+- code: '5872'
+  label: 'Perfluorododecanoic acid : Dry Wt'
+  alt: PFdodencAcDW
+- code: '5873'
+  label: 'Perfluoroundecanoic acid : Dry Wt'
+  alt: PFundencAcDW
+- code: '5874'
+  label: 'Perfluorodecanoic acid : Dry Wt'
+  alt: PFdecncAcDW
+- code: '5875'
+  label: 'Perfluorononanoic acid : Dry Wt'
+  alt: PFnonncAcDW
+- code: '5876'
+  label: 'Perfluorooctanoic acid : Dry Wt'
+  alt: PFoctncAcDW
+- code: '5877'
+  label: 'Perfluoroheptanoic acid : Dry Wt'
+  alt: PFheptncAcDW
+- code: '5878'
+  label: 'Perfluorohexanoic acid : Dry Wt'
+  alt: PFhexncAcDW
+- code: '5879'
+  label: 'Perfluoropentanoic acid : Dry Wt'
+  alt: PFpentncAcDW
+- code: '8887'
+  label: Perfluoropentanoic acid
+  alt: PFpentncAcid
+- code: '8888'
+  label: Perfluorohexanoic acid
+  alt: PFhexncAcid
+- code: '8889'
+  label: Perfluoroheptanoic acid
+  alt: PFheptncAcid
+- code: '8890'
+  label: Perfluorooctanoic acid
+  alt: PFoctncAcid
+- code: '8891'
+  label: Perfluorononanoic acid
+  alt: PFnonncAcid
+- code: '8892'
+  label: Perfluorodecanoic acid
+  alt: PFdecncAcid
+- code: '8893'
+  label: Perfluoroundecanoic acid
+  alt: PFundencAcid
+- code: '8894'
+  label: Perfluorododecanoic acid
+  alt: PFdodencAcid
+- code: '8895'
+  label: Perfluorotetradecanoic acid
+  alt: PFtetdncAcid
+- code: '9271'
+  label: 'Perfluorooctanoate anion : Dry Wt'
+  alt: pFoctanoateD
+- code: '9274'
+  label: Perfluorooctanoate anion
+  alt: pFoctanoate
+- code: '9275'
+  label: 'Perfluorooctylsulphonate anion : Dry Wt'
+  alt: PFOS DW
+- code: '9276'
+  label: Perfluorooctylsulphonate anion
+  alt: PFOS
